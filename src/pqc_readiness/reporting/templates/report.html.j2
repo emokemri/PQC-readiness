@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PQC readiness assessment · {{ meta.organization }}</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --surface-0: #f6f6f4; --surface-1: #ffffff; --surface-2: #f0f0ee; --border: #dedede;
+  --text-primary: #191919; --text-secondary: #5c5c5c; --text-muted: #7a7a7a; --link: #1b64be;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647; --s0: #d6d6d6; --sg: #8f8f8f;
+  --good: #0aac23; --warning: #fbb315; --serious: #f18a59; --critical: #dc3c3d;
+  --tint-critical: #fbe4e4; --tint-warning: #fdf1d6; --tint-good: #e2f4e5; --tint-info: #e3eefb;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --surface-0: #111111; --surface-1: #191919; --surface-2: #222222; --border: #333333;
+    --text-primary: #efefef; --text-secondary: #b0b0b0; --text-muted: #8c8c8c; --link: #6aabf1;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263; --s0: #3d3d3d; --sg: #7a7a7a;
+    --tint-critical: #3a1d1d; --tint-warning: #3a2f14; --tint-good: #16301b; --tint-info: #172a40;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --surface-0: #111111; --surface-1: #191919; --surface-2: #222222; --border: #333333;
+  --text-primary: #efefef; --text-secondary: #b0b0b0; --text-muted: #8c8c8c; --link: #6aabf1;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263; --s0: #3d3d3d; --sg: #7a7a7a;
+  --tint-critical: #3a1d1d; --tint-warning: #3a2f14; --tint-good: #16301b; --tint-info: #172a40;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.viz-root { font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--surface-0);
+  color: var(--text-primary); min-height: 100vh; }
+a { color: var(--link); }
+header.top { background: var(--surface-1); border-bottom: 1px solid var(--border); padding: 20px 32px 12px; }
+header.top h1 { margin: 0 0 4px; font-size: 22px; }
+.sub { color: var(--text-secondary); font-size: 13px; }
+nav.tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 32px; background: var(--surface-1);
+  border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 5; }
+nav.tabs a { padding: 10px 12px; text-decoration: none; color: var(--text-secondary); border-bottom: 2px solid transparent; font-weight: 500; }
+nav.tabs a:hover, nav.tabs a.active { color: var(--text-primary); border-bottom-color: var(--s1); }
+.theme-toggle { margin-left: auto; align-self: center; background: none; border: 1px solid var(--border);
+  color: var(--text-secondary); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+main { max-width: 1280px; margin: 0 auto; padding: 24px 32px 64px; }
+section { margin-bottom: 40px; scroll-margin-top: 56px; }
+h2 { font-size: 19px; margin: 0 0 4px; }
+h3 { font-size: 15px; margin: 20px 0 8px; }
+p.lead { color: var(--text-secondary); margin: 0 0 16px; max-width: 900px; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; overflow-x: auto; min-width: 0; }
+details.svc .body { overflow-x: auto; }
+.grid { display: grid; gap: 12px; }
+.tiles { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.tile .v { font-size: 28px; font-weight: 650; line-height: 1.1; }
+.tile .l { color: var(--text-secondary); font-size: 12.5px; margin-top: 4px; }
+.notice { border-left: 4px solid var(--s1); background: var(--tint-info); padding: 10px 14px; border-radius: 6px;
+  margin: 12px 0; font-size: 13px; }
+.notice.warn { border-color: var(--warning); background: var(--tint-warning); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { color: var(--text-secondary); font-weight: 600; font-size: 12px; white-space: nowrap; }
+th.sortable { cursor: pointer; user-select: none; }
+th.sortable::after { content: " ↕"; color: var(--text-muted); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+code, .mono { overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px; border-radius: 10px; font-size: 11.5px;
+  border: 1px solid var(--border); background: var(--surface-2); white-space: nowrap; color: var(--text-primary); }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
+.c1 { background: var(--s1); } .c2 { background: var(--s2); } .c3 { background: var(--s3); }
+.c4 { background: var(--s4); } .c5 { background: var(--s5); } .c6 { background: var(--s6); } .c0 { background: var(--s0); }
+.c7 { background: var(--s7); } .c8 { background: var(--s8); } .c9 { background: var(--sg); }
+.st { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; }
+.st.critical { color: var(--critical); } .st.good { color: var(--good); }
+.tier { display: inline-block; min-width: 54px; text-align: center; border-radius: 6px; font-weight: 600; font-size: 12px; padding: 1px 6px; }
+.tier1 { background: var(--tint-critical); } .tier2 { background: var(--tint-warning); } .tier3 { background: var(--tint-info); } .tier4 { background: var(--tint-good); }
+.tierx { background: var(--surface-2); color: var(--text-secondary); }
+/* charts */
+.chart-row { display: grid; grid-template-columns: 210px 1fr 48px; gap: 10px; align-items: center; margin: 6px 0; }
+.chart-row .lbl { font-size: 12.5px; color: var(--text-secondary); text-align: right; }
+.bar { display: flex; gap: 2px; height: 18px; }
+.seg { height: 100%; min-width: 3px; }
+.seg:first-child { border-radius: 4px 0 0 4px; } .seg:last-child { border-radius: 0 4px 4px 0; }
+.seg:only-child { border-radius: 4px; }
+.seg:hover { outline: 2px solid var(--text-primary); outline-offset: 1px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--text-secondary); margin: 8px 0 4px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+#tooltip { position: fixed; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border); color: var(--text-primary);
+  border-radius: 6px; padding: 6px 9px; font-size: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.15); display: none; z-index: 20; max-width: 320px; }
+details.svc { background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; margin: 8px 0; }
+details.svc > summary { cursor: pointer; padding: 10px 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; list-style: none; }
+details.svc > summary::-webkit-details-marker { display: none; }
+details.svc > summary::before { content: "▸"; color: var(--text-muted); }
+details.svc[open] > summary::before { content: "▾"; }
+details.svc .body { padding: 4px 16px 16px; border-top: 1px solid var(--border); }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 12px; }
+.filters input, .filters select { background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border);
+  border-radius: 6px; padding: 5px 8px; font: inherit; font-size: 13px; }
+.finding { border-left: 3px solid var(--border); padding: 4px 10px; margin: 6px 0; }
+.finding.weakness { border-color: var(--critical); } .finding.quantum_exposure { border-color: var(--serious); }
+.finding.readiness { border-color: var(--warning); } .finding.positive { border-color: var(--good); } .finding.information { border-color: var(--s1); }
+.finding .t { font-weight: 600; } .finding ul { margin: 4px 0; padding-left: 18px; color: var(--text-secondary); font-size: 12.5px; }
+.kq dt { font-weight: 600; margin-top: 10px; } .kq dd { margin: 2px 0 0; color: var(--text-secondary); }
+.two { grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); }
+.muted { color: var(--text-muted); }
+.small { font-size: 12px; }
+@media print { nav.tabs, .filters, .theme-toggle { display: none; } details.svc { break-inside: avoid; } details.svc .body { display: block; } }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<header class="top">
+  <h1>External cryptographic inventory &amp; PQC readiness</h1>
+  <div class="sub">{{ meta.organization }} · generated {{ meta.generated_at }} · source: {{ meta.source }} ·
+    classification database {{ meta.classification_database.database_version }} · tool {{ meta.tool_version }}</div>
+</header>
+<nav class="tabs" id="nav">
+  <a href="#overview">Overview</a><a href="#inventory">Inventory</a><a href="#crypto">Cryptography</a>
+  <a href="#cnsa">CNSA</a><a href="#priorities">Priorities</a><a href="#services">Services</a>
+  <a href="#algorithms">Algorithms</a><a href="#recommendations">Recommendations</a><a href="#limitations">Limitations</a>
+  <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">◐ Theme</button>
+</nav>
+<main>
+
+<!-- ============================================================ OVERVIEW -->
+<section id="overview">
+  <h2>Executive overview</h2>
+  <p class="lead">Passive, externally observable view of cryptography on {{ inv.ips_in_scope }} in-scope IP addresses, based on
+    Shodan observations between {{ inv.oldest_observation or "n/a" }} and {{ inv.newest_observation or "n/a" }}.</p>
+  <div class="notice">These results describe what Shodan's crawlers observed: algorithms a server <em>accepted or advertised</em>,
+    and what was negotiated in <em>Shodan's own</em> connections. They are not proof of what real clients use, and CNSA results are
+    observations against the profiles, not compliance determinations.</div>
+  {% set pq_any = pq_counts.get('pq_supported', 0) + pq_counts.get('pq_preferred', 0) %}
+  <div class="grid tiles">
+    <div class="card tile"><div class="v">{{ inv.ips_with_data }} / {{ inv.ips_in_scope }}</div><div class="l">IP addresses with Shodan data</div></div>
+    <div class="card tile"><div class="v">{{ inv.services }}</div><div class="l">Exposed services observed ({{ inv.open_ports|length }} distinct ports)</div></div>
+    <div class="card tile"><div class="v">{{ n_assessed }}</div><div class="l">Services with cryptographic metadata (TLS/SSH)</div></div>
+    <div class="card tile"><div class="v">{{ pq_counts.get('classical_only', 0) }}</div><div class="l">Services with only quantum-vulnerable key exchange</div></div>
+    <div class="card tile"><div class="v">{{ pq_any }}</div><div class="l">Services offering PQ/hybrid key exchange</div></div>
+    <div class="card tile"><div class="v">{{ infra.priority_tiers.get('1', 0) }}</div><div class="l">Services with classical weaknesses (tier 1)</div></div>
+  </div>
+  <div class="grid two" style="margin-top:12px">
+    <div class="card">
+      <h3 style="margin-top:0">Key questions</h3>
+      <dl class="kq">
+      {% for q in infra.key_questions %}
+        <dt>{{ q.question }}</dt><dd>{{ q.answer }}</dd>
+      {% endfor %}
+      </dl>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Attention first</h3>
+      <table>
+        <thead><tr><th>#</th><th>Tier</th><th>Service</th><th>Why</th></tr></thead>
+        <tbody>
+        {% for s in ranked[:8] %}
+          <tr><td class="num">{{ s.priority.rank }}</td><td><span class="tier tier{{ s.priority.tier }}">Tier {{ s.priority.tier }}</span></td>
+            <td><a href="#svc-{{ s.service_id|replace(':','-')|replace('/','-')|replace('.','-') }}" class="mono">{{ s.service_id }}</a></td>
+            <td class="small">{{ s.priority.reasons|join('; ') }}</td></tr>
+        {% else %}<tr><td colspan="4" class="muted">No assessed services.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ INVENTORY -->
+<section id="inventory">
+  <h2>Inventory statistics</h2>
+  <p class="lead">Coverage of the requested scope and what Shodan holds for it.</p>
+  <div class="grid two">
+    <div class="card">
+      <table>
+        <tbody>
+          <tr><th>Targets supplied</th><td class="mono small">{{ meta.targets|join(', ') }}</td></tr>
+          <tr><th>IP addresses in scope</th><td class="num">{{ inv.ips_in_scope }}</td></tr>
+          <tr><th>With Shodan data</th><td class="num">{{ inv.ips_with_data }}</td></tr>
+          <tr><th>No Shodan data</th><td class="num">{{ inv.ips_without_data }}</td></tr>
+          <tr><th>Lookup errors</th><td class="num">{{ inv.ips_with_errors }}</td></tr>
+          <tr><th>Services (IP:port)</th><td class="num">{{ inv.services }}</td></tr>
+          <tr><th>With cryptographic metadata</th><td class="num">{{ inv.services_with_crypto_metadata }}</td></tr>
+          <tr><th>Banners older than {{ meta.stale_after_days }} days</th><td class="num">{{ inv.stale_services }}</td></tr>
+          <tr><th>Open ports</th><td class="mono small">{{ inv.open_ports|join(', ') }}</td></tr>
+        </tbody>
+      </table>
+      {% if inv.skipped_inputs %}<div class="notice warn">Skipped inputs:
+        {% for s in inv.skipped_inputs %}<span class="mono">{{ s.input }}</span> ({{ s.reason }}){% if not loop.last %}; {% endif %}{% endfor %}</div>{% endif %}
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Assessed protocols</h3>
+      <table><thead><tr><th>Protocol</th><th class="num">Services</th></tr></thead><tbody>
+        {% for p, n in inv.crypto_protocols.items() %}<tr><td>{{ p|upper }}</td><td class="num">{{ n }}</td></tr>{% endfor %}
+      </tbody></table>
+      <h3>Shodan service modules</h3>
+      <table><thead><tr><th>Module</th><th class="num">Services</th></tr></thead><tbody>
+        {% for m, n in inv.service_modules.items() %}<tr><td class="mono">{{ m }}</td><td class="num">{{ n }}</td></tr>{% endfor %}
+      </tbody></table>
+    </div>
+  </div>
+  <h3>Hosts</h3>
+  <div class="card">
+    <table class="sortable-table">
+      <thead><tr><th class="sortable">IP</th><th class="sortable">Status</th><th class="sortable">Organisation</th><th class="sortable">ASN</th><th class="sortable">Last update</th><th class="sortable num">Services</th><th>Note</th></tr></thead>
+      <tbody>
+      {% for h in r.hosts if h.status != 'no_data' %}
+        <tr><td class="mono">{{ h.ip }}</td><td>{{ h.status|human }}</td><td>{{ h.org or '' }}</td><td class="small">{{ h.asn or '' }}</td><td class="small">{{ h.last_update or '' }}</td>
+          <td class="num">{{ h.services|length }}</td><td class="small">{{ h.error or '' }}</td></tr>
+      {% else %}<tr><td colspan="7" class="muted">No host data.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+    {% set nodata = r.hosts|selectattr('status', 'equalto', 'no_data')|map(attribute='ip')|list %}
+    {% if nodata %}
+    <details style="margin-top:10px"><summary class="small">{{ nodata|length }} IP addresses with no Shodan data (this does not mean nothing is exposed)</summary>
+      <p class="mono small">{{ nodata|join(', ') }}</p></details>
+    {% endif %}
+  </div>
+</section>
+
+<!-- ============================================================ CRYPTO OVERVIEW -->
+<section id="crypto">
+  <h2>Cryptographic overview</h2>
+  <p class="lead">For each cryptographic function: the share of assessed services on which each category was observed
+    (a service counts once per category it shows, so rows can exceed the service count).</p>
+  <div class="card">
+    <div class="legend" aria-label="Legend">
+      {% for c in category_order %}<span><i class="dot c{{ c|slot }}"></i>{{ c|cat }}</span>{% endfor %}
+      <span><i class="dot c0"></i>Not observed / other</span>
+    </div>
+    {% for row in cat_rows %}
+      <div class="chart-row">
+        <div class="lbl">{{ row.function|fn }}</div>
+        <div class="bar" role="img" aria-label="{{ row.function|fn }}">
+          {% for seg in row.segments %}
+            <div class="seg c{{ seg.key|slot }}" style="width: {{ '%.2f'|format(seg.pct) }}%"
+                 data-tip="{{ row.function|fn }} · {{ seg.key|cat }}: {{ seg.n }} service(s)"></div>
+          {% endfor %}
+        </div>
+        <div class="small muted">{{ row.segments|sum(attribute='n') }}</div>
+      </div>
+    {% endfor %}
+    <details style="margin-top:10px"><summary class="small">Table view</summary>
+      <table>
+        <thead><tr><th>Function</th>{% for c in category_order %}<th class="num">{{ c|cat }}</th>{% endfor %}<th class="num">Not observed</th></tr></thead>
+        <tbody>{% for row in cat_rows %}<tr><td>{{ row.function|fn }}</td>
+          {% for c in category_order %}<td class="num">{{ row.counts.get(c, 0) }}</td>{% endfor %}
+          <td class="num">{{ row.counts.get('not_observed', 0) }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </details>
+  </div>
+
+  <div class="grid two" style="margin-top:12px">
+    <div class="card">
+      <h3 style="margin-top:0">Key-exchange posture (harvest-now-decrypt-later)</h3>
+      <div class="legend">{% for k in pq_order %}<span><i class="dot c{{ loop.index }}"></i>{{ k|pq }}</span>{% endfor %}</div>
+      <div class="bar" role="img" aria-label="Key exchange posture">
+        {% for seg in pq_segments %}<div class="seg c{{ pq_order.index(seg.key) + 1 if seg.key in pq_order else 0 }}" style="width: {{ '%.2f'|format(seg.pct) }}%"
+          data-tip="{{ seg.key|pq }}: {{ seg.n }} service(s)"></div>{% endfor %}
+      </div>
+      <table style="margin-top:10px"><tbody>
+        {% for k in pq_order %}<tr><td><i class="dot c{{ loop.index }}"></i> {{ k|pq }}</td><td class="num">{{ pq_counts.get(k, 0) }}</td></tr>{% endfor %}
+      </tbody></table>
+      <p class="small muted">"Preferred" means the server lists the PQ method first (SSH). For TLS, Shodan reports accepted PQ groups but not the server's group preference.
+        "Undetermined" means TLS 1.3 is offered but PQ group support was not reported.</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Authentication keys (certificates / host keys)</h3>
+      <table><thead><tr><th>Key</th><th class="num">Services</th></tr></thead><tbody>
+        {% for k, n in infra.authentication_keys.items() %}<tr><td>{{ k }}</td><td class="num">{{ n }}</td></tr>{% else %}<tr><td colspan="2" class="muted">None observed</td></tr>{% endfor %}
+      </tbody></table>
+      <p class="small muted">Authentication keys are not exposed to harvest-now-decrypt-later, but certificate and PKI migration has long lead times.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ CNSA -->
+<section id="cnsa">
+  <h2>CNSA 1.0 and CNSA 2.0 assessment</h2>
+  <p class="lead">Observed algorithms compared with the CNSA profiles. <b>Capable</b>: every core function (protocol, key exchange,
+    public key, symmetric encryption) offers at least one approved option. <b>Exclusive</b>: every observed algorithm is approved.
+    "Not in profile" means only that the profile does not list it; it is distinct from "explicitly excluded".</p>
+  <div class="grid two">
+  {% for pid in ['cnsa1', 'cnsa2'] %}
+    {% set p = infra.cnsa[pid] %}
+    <div class="card">
+      <h3 style="margin-top:0">{{ meta.classification_database.profiles[pid].name }}</h3>
+      <p class="small muted">{{ meta.classification_database.profiles[pid].description }}</p>
+      <table>
+        <thead><tr><th>Services</th><th class="num">Yes</th><th class="num">No</th><th class="num">Indeterminate</th></tr></thead>
+        <tbody>
+          <tr><td>Capable</td><td class="num">{{ p.capable.get('yes', 0) }}</td><td class="num">{{ p.capable.get('no', 0) }}</td><td class="num">{{ p.capable.get('indeterminate', 0) }}</td></tr>
+          <tr><td>Exclusive</td><td class="num">{{ p.exclusive.get('yes', 0) }}</td><td class="num">{{ p.exclusive.get('no', 0) }}</td><td class="num">–</td></tr>
+        </tbody>
+      </table>
+      <h3>Distinct observed algorithms by status</h3>
+      <table>
+        <thead><tr><th>Function</th>{% for st, short in [('approved','Approved'),('outside_parameters','Params outside'),('not_in_profile','Not in profile'),('explicitly_excluded','Excluded'),('insufficient_information','Insufficient'),('unclassified','Unclassified')] %}<th class="num" title="{{ st|pst }}">{{ short }}</th>{% endfor %}</tr></thead>
+        <tbody>
+        {% for fn, counts in p.by_function.items() %}
+          <tr><td>{{ fn|fn }}</td>{% for st in ['approved','outside_parameters','not_in_profile','explicitly_excluded','insufficient_information','unclassified'] %}<td class="num">{{ counts.get(st, '') }}</td>{% endfor %}</tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endfor %}
+  </div>
+  <div class="notice warn">The CNSA 2.0 TLS and SSH protocol profiles used here are IETF Internet-Drafts. The rules that depend on interpretation
+    ({{ meta.interpretation_rules_used|length }} used in this report) are listed under Limitations.</div>
+</section>
+
+<!-- ============================================================ PRIORITIES -->
+<section id="priorities">
+  <h2>Prioritisation</h2>
+  <p class="lead">Each service is placed in the first tier whose rule matches. There is no numeric risk score. Within a tier, services are
+    ordered by: legacy algorithm preferred/negotiated, number of broken algorithms, legacy protocol versions, no forward secrecy, no TLS 1.3, gaps in data.</p>
+  <div class="grid tiles">
+  {% for t, info in tiers.items() %}
+    <div class="card"><span class="tier tier{{ t }}">Tier {{ t }}</span> <b>{{ infra.priority_tiers.get(t|string, 0) }}</b> services
+      <div style="font-weight:600;margin-top:6px">{{ info.name }}</div><div class="small muted">{{ info.summary }}</div></div>
+  {% endfor %}
+  </div>
+  <div class="card" style="margin-top:12px">
+    <table class="sortable-table">
+      <thead><tr><th class="sortable num">Rank</th><th class="sortable">Tier</th><th class="sortable">Service</th><th class="sortable">Product</th><th class="sortable">PQ key exchange</th><th>Reasons</th><th>Ranking factors</th></tr></thead>
+      <tbody>
+      {% for s in ranked %}
+        <tr><td class="num">{{ s.priority.rank }}</td><td data-sort="{{ s.priority.tier }}"><span class="tier tier{{ s.priority.tier }}">Tier {{ s.priority.tier }}</span></td>
+          <td class="mono">{{ s.service_id }}</td><td class="small">{{ s.product or '' }} {{ s.version or '' }}</td><td>{{ s.pq_kex_status|pq }}</td>
+          <td class="small">{{ s.priority.reasons|join('; ') }}</td>
+          <td class="small muted">{% for k, v in s.priority.factors.items() if v %}{{ k|human }}{% if v is number and v is not sameas true %} ({{ v }}){% endif %}{% if not loop.last %}, {% endif %}{% endfor %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============================================================ SERVICES -->
+<section id="services">
+  <h2>Service-level analysis</h2>
+  <p class="lead">Per IP and port: preferred, negotiated and offered algorithms for each function, with their classification, plus findings and information gaps.</p>
+  <div class="filters">
+    <input type="search" id="svcSearch" placeholder="Filter by IP, port, product…" aria-label="Filter services">
+    <select id="svcTier" aria-label="Tier"><option value="">All tiers</option>{% for t in tiers %}<option value="{{ t }}">Tier {{ t }}</option>{% endfor %}<option value="none">Not assessed</option></select>
+    <select id="svcPq" aria-label="PQ status"><option value="">Any key exchange posture</option>{% for k in pq_order + ['not_assessed'] %}<option value="{{ k }}">{{ k|pq }}</option>{% endfor %}</select>
+    <button class="theme-toggle" type="button" id="expandAll" style="margin-left:0">Expand all</button>
+  </div>
+  {% for s in ranked + (services|rejectattr('assessed')|list) %}
+  <details class="svc" id="svc-{{ s.service_id|replace(':','-')|replace('/','-')|replace('.','-') }}"
+           data-search="{{ s.service_id }} {{ s.product or '' }} {{ s.module or '' }} {{ s.hostnames|join(' ') }}"
+           data-tier="{{ s.priority.tier if s.priority.tier else 'none' }}" data-pq="{{ s.pq_kex_status }}">
+    <summary>
+      <span class="tier {{ 'tier%s'|format(s.priority.tier) if s.priority.tier else 'tierx' }}">{{ 'Tier %s'|format(s.priority.tier) if s.priority.tier else 'n/a' }}</span>
+      <b class="mono">{{ s.service_id }}</b>
+      <span class="muted small">{{ s.module or '' }}{% if s.product %} · {{ s.product }} {{ s.version or '' }}{% endif %}</span>
+      {% for p in s.protocols %}<span class="badge">{{ p|upper }}</span>{% endfor %}
+      {% if s.assessed %}<span class="badge">{{ s.pq_kex_status|pq }}</span>{% else %}<span class="badge">no crypto metadata</span>{% endif %}
+      {% if s.stale %}<span class="badge">stale data</span>{% endif %}
+    </summary>
+    <div class="body">
+      <p class="small muted">Observed {{ s.timestamp or 'unknown' }}{% if s.hostnames %} · hostnames: {{ s.hostnames|join(', ') }}{% endif %}</p>
+      {% if not s.assessed %}
+        <p>No TLS or SSH metadata was available for this service, so it is listed but not cryptographically assessed.
+          This does not mean the service is unencrypted.</p>
+      {% else %}
+      <h3>Findings</h3>
+      {% for f in s.findings %}
+        <div class="finding {{ f.kind }}"><span class="t">{{ f.title }}</span> <span class="badge">{{ f.kind|human }}</span>
+          <div class="small">{{ f.detail }}</div>
+          {% if f.evidence %}<ul>{% for e in f.evidence[:12] %}<li class="mono">{{ e }}</li>{% endfor %}{% if f.evidence|length > 12 %}<li>… {{ f.evidence|length - 12 }} more</li>{% endif %}</ul>{% endif %}
+        </div>
+      {% endfor %}
+      <h3>Algorithms by function</h3>
+      <table>
+        <thead><tr><th>Function</th><th>Preferred (first advertised)</th><th>Negotiated by Shodan</th><th>All offered / presented</th></tr></thead>
+        <tbody>
+        {% for fn, f in s.functions.items() %}
+          <tr><td>{{ fn|fn }}{% if f.status == 'not_observed' %}<div class="small muted">not observed</div>{% endif %}</td>
+          {% for col in [f.preferred, f.negotiated, f.offered] %}
+            <td>{% for a in col %}<div style="margin:2px 0"><span class="badge" data-tip="{{ a.label }} · quantum: {{ a.quantum|human }} · security: {{ a.security }} · CNSA 1.0: {{ a.cnsa1|pst }} · CNSA 2.0: {{ a.cnsa2|pst }} · rule {{ a.rule_id }} · evidence: {{ a.evidence|human }} · source: {{ a.source_field }}"><i class="dot c{{ a.category|slot }}"></i>{{ a.label }}</span>
+              {% if a.params %}<span class="small muted mono">{{ a.params|params }}</span>{% endif %}</div>{% else %}<span class="muted">–</span>{% endfor %}</td>
+          {% endfor %}
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      <h3>CNSA alignment</h3>
+      <table><thead><tr><th>Profile</th><th>Capable</th><th>Exclusive</th><th>No approved option</th><th>Indeterminate</th></tr></thead><tbody>
+        {% for pid, c in s.cnsa.items() %}<tr><td>{{ pid|upper|replace('CNSA1','CNSA 1.0')|replace('CNSA2','CNSA 2.0') }}</td><td>{{ c.capable }}</td><td>{{ c.exclusive }}</td>
+          <td class="small">{{ c.functions_without_approved_option|map('fn')|join(', ') }}</td><td class="small">{{ c.functions_indeterminate|map('fn')|join(', ') }}</td></tr>{% endfor %}
+      </tbody></table>
+      {% endif %}
+      {% if s.gaps %}<h3>Information gaps</h3><ul class="small">{% for g in s.gaps %}<li>{{ g.description }} <span class="muted mono">{{ g.source_field or '' }}</span></li>{% endfor %}</ul>{% endif %}
+      {% if s.metadata.tls and s.metadata.tls.suites %}
+        <details><summary class="small">Accepted cipher suites ({{ s.metadata.tls.suites|length }})</summary>
+          <table><thead><tr><th>Version</th><th class="num">Order</th><th>Suite</th></tr></thead><tbody>
+          {% for su in s.metadata.tls.suites %}<tr><td>{{ su.version }}</td><td class="num">{{ su.position + 1 }}{% if su.preferred %} (preferred){% endif %}</td><td class="mono">{{ su.name }}</td></tr>{% endfor %}
+          </tbody></table></details>
+      {% endif %}
+    </div>
+  </details>
+  {% endfor %}
+</section>
+
+<!-- ============================================================ ALGORITHMS -->
+<section id="algorithms">
+  <h2>Algorithm analysis</h2>
+  <p class="lead">Every distinct algorithm observed, with its classification on each independent dimension and the rule that produced it.</p>
+  <div class="filters">
+    <input type="search" id="algSearch" placeholder="Filter algorithms…" aria-label="Filter algorithms">
+    <select id="algFn" aria-label="Function"><option value="">All functions</option>{% for k, v in function_labels.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select>
+    <select id="algCat" aria-label="Category"><option value="">All categories</option>{% for k, v in category_labels.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select>
+  </div>
+  <div class="card">
+    <table class="sortable-table" id="algTable">
+      <thead><tr><th class="sortable">Function</th><th class="sortable">Algorithm</th><th class="sortable">Category</th><th class="sortable">Quantum</th>
+        <th class="sortable">Security</th><th class="sortable">CNSA 1.0</th><th class="sortable">CNSA 2.0</th>
+        <th class="sortable num">Services</th><th class="sortable num">Preferred</th><th class="sortable num">Negotiated</th><th>Rule / identifiers</th></tr></thead>
+      <tbody>
+      {% for a in infra.algorithm_inventory %}
+        <tr data-fn="{{ a.function }}" data-cat="{{ a.category }}">
+          <td class="small">{{ a.function|fn }}</td><td>{{ a.label }}</td>
+          <td><span class="st"><i class="dot c{{ a.category|slot }}"></i>{{ a.category|cat }}</span></td>
+          <td class="small">{{ a.quantum|human }}</td><td class="small">{{ a.security }}</td>
+          <td class="small">{{ a.cnsa1|pst }}</td><td class="small">{{ a.cnsa2|pst }}</td>
+          <td class="num">{{ a.service_count }}</td><td class="num">{{ a.preferred_count }}</td><td class="num">{{ a.negotiated_count }}</td>
+          <td class="small"><code>{{ a.rule_id }}</code><div class="muted mono">{{ a.raw_names[:6]|join(', ') }}{% if a.raw_names|length > 6 %} …{% endif %}</div></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============================================================ RECOMMENDATIONS -->
+<section id="recommendations">
+  <h2>Recommendations</h2>
+  <p class="lead">Suggested initial steps, in order. Each lists why it applies and which services it concerns.</p>
+  {% for rec in r.recommendations %}
+  <div class="card" style="margin-bottom:10px">
+    <h3 style="margin-top:0">{{ rec.order }}. {{ rec.title }}</h3>
+    <p class="small">{{ rec.rationale }}</p>
+    <ul class="small">{% for a in rec.actions %}<li>{{ a }}</li>{% endfor %}</ul>
+    {% if rec.affected_services %}<div class="small"><b>Affected ({{ rec.affected_services|length }}):</b> <span class="mono">{{ rec.affected_services|join(', ') }}</span></div>{% endif %}
+    <div class="small muted">Sources: {{ rec.sources|join(', ') }}</div>
+  </div>
+  {% endfor %}
+</section>
+
+<!-- ============================================================ LIMITATIONS -->
+<section id="limitations">
+  <h2>Assessment limitations</h2>
+  <div class="card">
+    <ul>{% for l in r.limitations %}<li>{{ l }}</li>{% endfor %}</ul>
+  </div>
+  <h3>Information gaps across services</h3>
+  <div class="card">
+    <table><thead><tr><th>Gap</th><th class="num">Services</th></tr></thead><tbody>
+      {% for g, svcs in gaps.items() %}<tr><td>{{ g }}</td><td class="num" title="{{ svcs|join(', ') }}">{{ svcs|length }}</td></tr>{% else %}<tr><td colspan="2" class="muted">None</td></tr>{% endfor %}
+    </tbody></table>
+  </div>
+  <h3>Interpretation rules used</h3>
+  <div class="card small">
+    {% if meta.interpretation_rules_used %}<p>These classifications rely on documented judgement where guidance is silent or ambiguous:
+      {% for rid in meta.interpretation_rules_used %}<code>{{ rid }}</code>{% if not loop.last %}, {% endif %}{% endfor %}.</p>{% else %}<p>None.</p>{% endif %}
+  </div>
+  <h3>Sources (classification database {{ meta.classification_database.database_version }})</h3>
+  <div class="card">
+    <table><thead><tr><th>ID</th><th>Source</th><th>Authority</th><th>Published</th><th>Reviewed</th></tr></thead><tbody>
+      {% for sid, s in sources.items() %}<tr><td class="mono small">{{ sid }}</td><td class="small">{% if s.url %}<a href="{{ s.url }}" rel="noopener noreferrer">{{ s.title }}</a>{% else %}{{ s.title }}{% endif %}</td>
+        <td class="small">{{ s.authority }}</td><td class="small">{{ s.published }}</td><td class="small">{{ s.reviewed }}</td></tr>{% endfor %}
+    </tbody></table>
+  </div>
+</section>
+</main>
+<div id="tooltip" role="tooltip"></div>
+</div>
+<script>
+(function () {
+  const root = document.documentElement;
+  const saved = localStorage.getItem('pqc-theme');
+  if (saved) root.setAttribute('data-theme', saved);
+  document.getElementById('themeToggle').addEventListener('click', () => {
+    const dark = root.getAttribute('data-theme') === 'dark' ||
+      (!root.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
+    const next = dark ? 'light' : 'dark';
+    root.setAttribute('data-theme', next); localStorage.setItem('pqc-theme', next);
+  });
+
+  // tooltips
+  const tip = document.getElementById('tooltip');
+  document.addEventListener('mouseover', e => {
+    const t = e.target.closest('[data-tip]'); if (!t) return;
+    tip.textContent = t.getAttribute('data-tip'); tip.style.display = 'block';
+  });
+  document.addEventListener('mousemove', e => {
+    if (tip.style.display !== 'block') return;
+    const x = Math.min(e.clientX + 14, window.innerWidth - tip.offsetWidth - 8);
+    tip.style.left = x + 'px'; tip.style.top = (e.clientY + 14) + 'px';
+  });
+  document.addEventListener('mouseout', e => { if (e.target.closest('[data-tip]')) tip.style.display = 'none'; });
+
+  // service filters
+  const q = document.getElementById('svcSearch'), tier = document.getElementById('svcTier'), pq = document.getElementById('svcPq');
+  function filterServices() {
+    const s = q.value.toLowerCase();
+    document.querySelectorAll('details.svc').forEach(d => {
+      const ok = (!s || d.dataset.search.toLowerCase().includes(s)) && (!tier.value || d.dataset.tier === tier.value) &&
+                 (!pq.value || d.dataset.pq === pq.value);
+      d.style.display = ok ? '' : 'none';
+    });
+  }
+  [q, tier, pq].forEach(el => el.addEventListener('input', filterServices));
+  let expanded = false;
+  document.getElementById('expandAll').addEventListener('click', e => {
+    expanded = !expanded; document.querySelectorAll('details.svc').forEach(d => d.open = expanded);
+    e.target.textContent = expanded ? 'Collapse all' : 'Expand all';
+  });
+  // open service when linked
+  function openHash() { const el = location.hash && document.querySelector(location.hash); if (el && el.tagName === 'DETAILS') el.open = true; }
+  window.addEventListener('hashchange', openHash); openHash();
+
+  // algorithm filters
+  const as = document.getElementById('algSearch'), af = document.getElementById('algFn'), ac = document.getElementById('algCat');
+  function filterAlgs() {
+    const s = as.value.toLowerCase();
+    document.querySelectorAll('#algTable tbody tr').forEach(tr => {
+      const ok = (!s || tr.textContent.toLowerCase().includes(s)) && (!af.value || tr.dataset.fn === af.value) &&
+                 (!ac.value || tr.dataset.cat === ac.value);
+      tr.style.display = ok ? '' : 'none';
+    });
+  }
+  [as, af, ac].forEach(el => el.addEventListener('input', filterAlgs));
+
+  // sortable tables
+  document.querySelectorAll('table.sortable-table').forEach(table => {
+    table.querySelectorAll('th.sortable').forEach((th, idx) => {
+      let asc = true;
+      th.addEventListener('click', () => {
+        const body = table.tBodies[0];
+        const rows = Array.from(body.rows);
+        const val = r => { const c = r.cells[idx]; return c ? (c.dataset.sort || c.textContent.trim()) : ''; };
+        rows.sort((a, b) => {
+          const x = val(a), y = val(b), nx = parseFloat(x), ny = parseFloat(y);
+          const cmp = (!isNaN(nx) && !isNaN(ny)) ? nx - ny : x.localeCompare(y, undefined, {numeric: true});
+          return asc ? cmp : -cmp;
+        });
+        asc = !asc; rows.forEach(r => body.appendChild(r));
+      });
+    });
+  });
+
+  // active nav
+  const links = Array.from(document.querySelectorAll('#nav a'));
+  const obs = new IntersectionObserver(entries => entries.forEach(en => {
+    if (en.isIntersecting) links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + en.target.id));
+  }), {rootMargin: '-40% 0px -55% 0px'});
+  document.querySelectorAll('main > section').forEach(s => obs.observe(s));
+})();
+</script>
+</body>
+</html>

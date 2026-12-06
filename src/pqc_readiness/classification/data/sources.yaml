@@ -1,0 +1,183 @@
+# Reference sources cited by classification rules.
+# authority:
+#   normative      - official guidance / standard from the issuing body
+#   profile        - IETF RFC profile written for CNSA (Informational, authored with NSA)
+#   draft          - IETF Internet-Draft; may change before publication
+#   best_practice  - widely adopted guidance outside CNSA
+#   vendor         - product documentation
+# "reviewed" is the date the entry was last checked against the source.
+
+CNSA2-FAQ:
+  title: "NSA CSI: The Commercial National Security Algorithm Suite 2.0 and Quantum Computing FAQ (v2.0, PP-24-1178)"
+  url: "https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/1/CSI_CNSA_2.0_FAQ_.PDF"
+  published: "2024-04"
+  authority: normative
+  reviewed: "2026-12-06"
+  summary: >-
+    CNSA 2.0: AES-256, ML-KEM-1024, ML-DSA-87, SHA-384/SHA-512, LMS/XMSS for firmware signing.
+    Transition: web browsers/servers and cloud services support+prefer by 2025, exclusive by 2033;
+    traditional networking (VPNs, routers) 2026/2030; OS 2027/2033; NSS quantum-resistant by 2035.
+    Hybrids not required but may be used for interoperability; non-standardised hybrids should not be
+    used on NSS mission systems; SLH-DSA not approved; SHA-3 not approved as general purpose hash.
+
+RFC9151:
+  title: "RFC 9151: Commercial National Security Algorithm (CNSA) Suite Profile for TLS and DTLS 1.2 and 1.3"
+  url: "https://www.rfc-editor.org/rfc/rfc9151.html"
+  published: "2022-04"
+  authority: profile
+  reviewed: "2026-12-06"
+  summary: >-
+    CNSA 1.0 for TLS: AES-256-GCM, ECDH/ECDSA P-384, RSA 3072/4096, DH 3072/4096 (ffdhe3072/4096),
+    SHA-384. TLS 1.2 suites ECDHE_ECDSA/ECDHE_RSA/DHE_RSA/RSA _WITH_AES_256_GCM_SHA384;
+    TLS 1.3 TLS_AES_256_GCM_SHA384. Versions before TLS 1.2 MUST NOT be used.
+
+RFC9212:
+  title: "RFC 9212: Commercial National Security Algorithm (CNSA) Suite Cryptography for Secure Shell (SSH)"
+  url: "https://www.rfc-editor.org/rfc/rfc9212.html"
+  published: "2022-03"
+  authority: profile
+  reviewed: "2026-12-06"
+  summary: >-
+    CNSA 1.0 for SSH: kex ecdh-sha2-nistp384, diffie-hellman-group15-sha512, diffie-hellman-group16-sha512
+    (diffie-hellman-group14-sha256 MUST NOT be used); host keys ecdsa-sha2-nistp384, rsa-sha2-512 (3072/4096);
+    encryption AEAD_AES_256_GCM or aes256-gcm@openssh.com.
+
+DRAFT-CNSA2-TLS:
+  title: "draft-becker-cnsa2-tls-profile-06: CNSA 2.0 Profile for TLS"
+  url: "https://www.ietf.org/archive/id/draft-becker-cnsa2-tls-profile-06.html"
+  published: "2026-10-30"
+  authority: draft
+  reviewed: "2026-12-06"
+  summary: >-
+    TLS 1.3 only ("Any connection negotiated to TLS version 1.2 or lower cannot be CNSA compliant");
+    key exchange ML-KEM-1024 (0x0202); TLS_AES_256_GCM_SHA384; signatures ML-DSA-87 only.
+
+DRAFT-CNSA2-SSH:
+  title: "draft-becker-cnsa2-ssh-profile-05: CNSA 2.0 Profile for SSH"
+  url: "https://www.ietf.org/archive/id/draft-becker-cnsa2-ssh-profile-05.html"
+  published: "2026-07-21"
+  authority: draft
+  reviewed: "2026-12-06"
+  summary: >-
+    Key exchange mlkem1024-sha384; host keys ML-DSA-87; encryption AEAD_AES_256_GCM or aes256-gcm@openssh.com.
+
+RFC10042:
+  title: "RFC 10042: PQ/T Hybrid Key Exchange with ML-KEM in SSH"
+  url: "https://www.rfc-editor.org/rfc/rfc10042.html"
+  published: "2026-08"
+  authority: best_practice
+  reviewed: "2026-12-06"
+  summary: "Defines mlkem768nistp256-sha256, mlkem1024nistp384-sha384, mlkem768x25519-sha256."
+
+FIPS203:
+  title: "FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard (ML-KEM)"
+  url: "https://csrc.nist.gov/pubs/fips/203/final"
+  published: "2024-08"
+  authority: normative
+  reviewed: "2026-12-06"
+  summary: "ML-KEM-512, ML-KEM-768, ML-KEM-1024."
+
+FIPS204:
+  title: "FIPS 204: Module-Lattice-Based Digital Signature Standard (ML-DSA)"
+  url: "https://csrc.nist.gov/pubs/fips/204/final"
+  published: "2024-08"
+  authority: normative
+  reviewed: "2026-12-06"
+  summary: "ML-DSA-44, ML-DSA-65, ML-DSA-87."
+
+NIST-SP800-131A:
+  title: "NIST SP 800-131A Rev. 2: Transitioning the Use of Cryptographic Algorithms and Key Lengths"
+  url: "https://csrc.nist.gov/pubs/sp/800/131/a/r2/final"
+  published: "2019-03"
+  authority: best_practice
+  reviewed: "2026-12-06"
+  summary: >-
+    Keys below 112-bit security (RSA/DH < 2048, ECC < 224) disallowed; SHA-1 disallowed for digital
+    signature generation; three-key 3DES deprecated through 2023 and disallowed afterwards.
+
+FIPS186-5:
+  title: "FIPS 186-5: Digital Signature Standard"
+  url: "https://csrc.nist.gov/pubs/fips/186-5/final"
+  published: "2023-02"
+  authority: best_practice
+  reviewed: "2026-12-06"
+  summary: "DSA is no longer approved for digital signature generation; adds EdDSA."
+
+NIST-IR-8547:
+  title: "NIST IR 8547 (Initial Public Draft): Transition to Post-Quantum Cryptography Standards"
+  url: "https://csrc.nist.gov/pubs/ir/8547/ipd"
+  published: "2024-11"
+  authority: draft
+  reviewed: "2026-12-06"
+  summary: >-
+    Quantum-vulnerable public-key algorithms (RSA, ECDSA, EdDSA, DH, ECDH) at 112-bit security deprecated
+    after 2030; all quantum-vulnerable public-key algorithms disallowed after 2035.
+
+RFC8996:
+  title: "RFC 8996: Deprecating TLS 1.0 and TLS 1.1"
+  url: "https://www.rfc-editor.org/rfc/rfc8996.html"
+  published: "2021-03"
+  authority: best_practice
+  reviewed: "2026-12-06"
+  summary: "TLS 1.0 and TLS 1.1 MUST NOT be used."
+
+RFC7568:
+  title: "RFC 7568: Deprecating Secure Sockets Layer Version 3.0"
+  url: "https://www.rfc-editor.org/rfc/rfc7568.html"
+  published: "2015-06"
+  authority: best_practice
+  reviewed: "2026-12-06"
+  summary: "SSLv3 MUST NOT be used."
+
+RFC6176:
+  title: "RFC 6176: Prohibiting Secure Sockets Layer (SSL) Version 2.0"
+  url: "https://www.rfc-editor.org/rfc/rfc6176.html"
+  published: "2011-03"
+  authority: best_practice
+  reviewed: "2026-12-06"
+  summary: "SSLv2 MUST NOT be negotiated."
+
+RFC7465:
+  title: "RFC 7465: Prohibiting RC4 Cipher Suites"
+  url: "https://www.rfc-editor.org/rfc/rfc7465.html"
+  published: "2015-02"
+  authority: best_practice
+  reviewed: "2026-12-06"
+  summary: "RC4 cipher suites MUST NOT be offered or negotiated."
+
+RFC9142:
+  title: "RFC 9142: Key Exchange (KEX) Method Updates and Recommendations for SSH"
+  url: "https://www.rfc-editor.org/rfc/rfc9142.html"
+  published: "2022-01"
+  authority: best_practice
+  reviewed: "2026-12-06"
+  summary: "SHA-1 based and 1024-bit DH key exchange methods SHOULD NOT be used."
+
+OPENSSH-PQ:
+  title: "OpenSSH: Post-Quantum Cryptography"
+  url: "https://www.openssh.org/pq.html"
+  published: "2025"
+  authority: vendor
+  reviewed: "2026-12-06"
+  summary: >-
+    sntrup761x25519-sha512 default since OpenSSH 9.0; mlkem768x25519-sha256 added in 9.9 and default in 10.0;
+    OpenSSH 10.1 warns when a non-PQ key agreement is selected.
+
+SHODAN-DATAPEDIA:
+  title: "Shodan Datapedia: banner properties ssl / ssh"
+  url: "https://datapedia.shodan.io/"
+  published: "2026"
+  authority: vendor
+  reviewed: "2026-12-06"
+  summary: >-
+    ssl.cipher = default cipher used for the crawler's connection; ssl.ciphers = suites the server accepts per
+    version, in server selection order; ssl.versions with '-' prefix = not supported; ssl.kex_groups = PQ
+    groups accepted for TLS 1.3 (empty = none); ssh.kex.* = server KEXINIT lists; ssh.cipher/ssh.mac negotiated.
+
+EXPERT-JUDGEMENT:
+  title: "Tool maintainers' interpretation (documented in docs/METHODOLOGY.md)"
+  url: ""
+  published: "2026-12"
+  authority: best_practice
+  reviewed: "2026-12-06"
+  summary: "Used where guidance is silent; always flagged as interpretation in reports."

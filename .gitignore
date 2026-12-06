@@ -1,0 +1,14 @@
+__pycache__/
+*.egg-info/
+.venv/
+output/
+demo/
+.pytest_cache/
+
+# Local config and secrets (keep the *.example files tracked)
+config.toml
+*.local.toml
+targets.txt
+.env
+.env.*
+!*.example*

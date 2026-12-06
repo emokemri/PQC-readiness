@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pqc-readiness"
+version = "0.1.0"
+description = "Passive external cryptographic inventory and post-quantum readiness assessment based on Shodan data"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Proprietary" }
+dependencies = [
+    "PyYAML>=6.0",
+    "Jinja2>=3.1",
+]
+
+[project.optional-dependencies]
+# Enables parsing of PEM certificate chains returned by Shodan (exact curve,
+# key size and signature algorithm instead of the summary fields only).
+x509 = ["cryptography>=42"]
+dev = ["pytest>=8", "cryptography>=42"]
+
+[project.scripts]
+pqc-assess = "pqc_readiness.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+pqc_readiness = ["classification/data/*.yaml", "reporting/templates/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

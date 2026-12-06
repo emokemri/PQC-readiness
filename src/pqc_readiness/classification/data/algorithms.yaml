@@ -1,0 +1,371 @@
+# Cryptographic classification database.
+#
+# Each rule classifies a *normalised* algorithm (function + family + parameters) along
+# independent dimensions:
+#   quantum : vulnerable | hybrid_pq | resistant | reduced_margin | not_applicable | unknown
+#   security: recommended | acceptable | legacy | deprecated | broken | unknown
+#   cnsa1 / cnsa2 (profile status):
+#             approved | outside_parameters | not_in_profile | explicitly_excluded |
+#             insufficient_information | not_covered
+#
+# Matching: a rule applies when function and family match and every condition in `match`
+# is satisfied by the observation's parameters (missing parameter = not satisfied).
+# Conditions: scalar (equality), list (one of), {min: n, max: n} (inclusive range).
+# The applicable rule with the MOST conditions wins; ties resolve to file order.
+# A rule with no conditions is the family fallback, used when parameters are unknown,
+# which is why fallbacks usually carry `insufficient_information`.
+#
+# `interpretation: true` marks rules where guidance is silent or ambiguous and the
+# maintainers made a documented judgement call. Reports surface these.
+#
+# "not_in_profile" means only that CNSA does not list the algorithm. It is NOT the same
+# as "explicitly_excluded", which requires an explicit statement in the cited source.
+
+schema_version: 1
+database_version: "2026.12.0"
+profiles:
+  cnsa1:
+    name: "CNSA 1.0"
+    description: "Commercial National Security Algorithm Suite 1.0 (CNSSP 15), as profiled for TLS (RFC 9151) and SSH (RFC 9212)."
+    sources: [RFC9151, RFC9212, CNSA2-FAQ]
+  cnsa2:
+    name: "CNSA 2.0"
+    description: "Commercial National Security Algorithm Suite 2.0 (NSA, 2022/2024), with NSA-authored TLS/SSH profile drafts."
+    sources: [CNSA2-FAQ, DRAFT-CNSA2-TLS, DRAFT-CNSA2-SSH]
+
+rules:
+  # ------------------------------------------------------------------ protocol versions
+  - {id: proto.sslv2, function: protocol_version, family: SSL, match: {version: "2.0"},
+     quantum: not_applicable, security: broken, cnsa1: explicitly_excluded, cnsa2: explicitly_excluded,
+     sources: [RFC6176, RFC9151], label: "SSL 2.0"}
+  - {id: proto.sslv3, function: protocol_version, family: SSL, match: {version: "3.0"},
+     quantum: not_applicable, security: broken, cnsa1: explicitly_excluded, cnsa2: explicitly_excluded,
+     sources: [RFC7568, RFC9151], label: "SSL 3.0"}
+  - {id: proto.tls10, function: protocol_version, family: TLS, match: {version: "1.0"},
+     quantum: not_applicable, security: deprecated, cnsa1: explicitly_excluded, cnsa2: explicitly_excluded,
+     sources: [RFC8996, RFC9151], label: "TLS 1.0"}
+  - {id: proto.tls11, function: protocol_version, family: TLS, match: {version: "1.1"},
+     quantum: not_applicable, security: deprecated, cnsa1: explicitly_excluded, cnsa2: explicitly_excluded,
+     sources: [RFC8996, RFC9151], label: "TLS 1.1"}
+  - {id: proto.tls12, function: protocol_version, family: TLS, match: {version: "1.2"},
+     quantum: not_applicable, security: acceptable, cnsa1: approved, cnsa2: explicitly_excluded,
+     sources: [RFC9151, DRAFT-CNSA2-TLS], label: "TLS 1.2",
+     notes: "CNSA 2.0 TLS profile draft: connections at TLS 1.2 or lower cannot be CNSA 2.0 compliant. Standardised PQ key exchange groups for TLS are defined for TLS 1.3 only."}
+  - {id: proto.tls13, function: protocol_version, family: TLS, match: {version: "1.3"},
+     quantum: not_applicable, security: recommended, cnsa1: approved, cnsa2: approved,
+     sources: [RFC9151, DRAFT-CNSA2-TLS], label: "TLS 1.3"}
+  - {id: proto.ssh1, function: protocol_version, family: SSH, match: {version: ["1.0", "1.3", "1.5", "1.99"]},
+     quantum: not_applicable, security: broken, cnsa1: explicitly_excluded, cnsa2: explicitly_excluded,
+     sources: [RFC9212, EXPERT-JUDGEMENT], label: "SSH 1.x / 1.99 (SSH-1 compatible)", interpretation: true,
+     notes: "SSH-1 is obsolete; 1.99 indicates SSH-1 compatibility is still enabled. CNSA profiles only cover SSH-2."}
+  - {id: proto.ssh2, function: protocol_version, family: SSH, match: {version: "2.0"},
+     quantum: not_applicable, security: recommended, cnsa1: approved, cnsa2: approved,
+     sources: [RFC9212, DRAFT-CNSA2-SSH], label: "SSH 2.0"}
+
+  # ------------------------------------------------------------------ key exchange
+  - {id: kex.ml-kem-1024, function: key_exchange, family: ML-KEM, match: {level: 1024},
+     quantum: resistant, security: recommended, cnsa1: not_in_profile, cnsa2: approved,
+     sources: [FIPS203, CNSA2-FAQ, DRAFT-CNSA2-TLS, DRAFT-CNSA2-SSH], label: "ML-KEM-1024"}
+  - {id: kex.ml-kem-other, function: key_exchange, family: ML-KEM, match: {level: [512, 768]},
+     quantum: resistant, security: recommended, cnsa1: not_in_profile, cnsa2: outside_parameters,
+     sources: [FIPS203, CNSA2-FAQ], label: "ML-KEM-512/768",
+     notes: "CNSA 2.0 requires ML-KEM-1024 at all classification levels."}
+  - {id: kex.hybrid.mlkem1024, function: key_exchange, family: HYBRID-KEM, match: {pq: "ML-KEM-1024"},
+     quantum: hybrid_pq, security: recommended, cnsa1: not_in_profile, cnsa2: approved,
+     sources: [CNSA2-FAQ, RFC10042, EXPERT-JUDGEMENT], label: "Hybrid ECDH + ML-KEM-1024", interpretation: true,
+     notes: "The PQ component is CNSA 2.0's ML-KEM-1024. NSA does not require hybrids but allows them for interoperability (CNSA 2.0 FAQ); the NSA TLS/SSH profile drafts name pure ML-KEM-1024 only. Treated as approved; confirm against the final profiles."}
+  - {id: kex.hybrid.mlkem768, function: key_exchange, family: HYBRID-KEM, match: {pq: "ML-KEM-768"},
+     quantum: hybrid_pq, security: recommended, cnsa1: not_in_profile, cnsa2: outside_parameters,
+     sources: [FIPS203, CNSA2-FAQ, RFC10042], label: "Hybrid ECDH + ML-KEM-768",
+     notes: "Widely deployed (e.g. X25519MLKEM768, mlkem768x25519-sha256) and protects against harvest-now-decrypt-later, but CNSA 2.0 requires ML-KEM-1024."}
+  - {id: kex.hybrid.prestandard, function: key_exchange, family: HYBRID-KEM, match: {pq: ["Kyber-768-draft", "sntrup761"]},
+     quantum: hybrid_pq, security: acceptable, cnsa1: not_in_profile, cnsa2: explicitly_excluded,
+     sources: [CNSA2-FAQ, OPENSSH-PQ], label: "Hybrid with pre-standard PQ KEM",
+     notes: "CNSA 2.0 FAQ: non-standardised hybrid or quantum-resistant solutions should not be used on NSS mission systems. Still provides PQ protection; migrate to ML-KEM based methods."}
+  - {id: kex.hybrid.unknown, function: key_exchange, family: HYBRID-KEM, match: {},
+     quantum: hybrid_pq, security: unknown, cnsa1: not_in_profile, cnsa2: insufficient_information,
+     sources: [EXPERT-JUDGEMENT], label: "Hybrid PQ key exchange (unrecognised)", interpretation: true}
+
+  - {id: kex.ecdh.p384, function: key_exchange, family: ECDH, match: {curve: P-384},
+     quantum: vulnerable, security: recommended, cnsa1: approved, cnsa2: not_in_profile,
+     sources: [RFC9151, RFC9212, CNSA2-FAQ], label: "ECDH P-384",
+     notes: "CNSA 1.0 algorithm; usable during the CNSA 2.0 transition and as a hybrid component."}
+  - {id: kex.ecdh.p256, function: key_exchange, family: ECDH, match: {curve: P-256},
+     quantum: vulnerable, security: acceptable, cnsa1: outside_parameters, cnsa2: not_in_profile,
+     sources: [RFC9151, NIST-IR-8547], label: "ECDH P-256"}
+  - {id: kex.ecdh.p521, function: key_exchange, family: ECDH, match: {curve: P-521},
+     quantum: vulnerable, security: recommended, cnsa1: outside_parameters, cnsa2: not_in_profile,
+     sources: [RFC9151], label: "ECDH P-521"}
+  - {id: kex.ecdh.x25519, function: key_exchange, family: ECDH, match: {curve: [X25519, X448]},
+     quantum: vulnerable, security: recommended, cnsa1: not_in_profile, cnsa2: not_in_profile,
+     sources: [RFC9151, NIST-IR-8547], label: "X25519 / X448"}
+  - {id: kex.ecdh.unknown, function: key_exchange, family: ECDH, match: {},
+     quantum: vulnerable, security: unknown, cnsa1: insufficient_information, cnsa2: not_in_profile,
+     sources: [RFC9151, CNSA2-FAQ], label: "ECDHE (curve not reported)",
+     notes: "Elliptic-curve Diffie-Hellman is quantum-vulnerable regardless of curve; the curve is needed for CNSA 1.0 and classical strength."}
+  - {id: kex.ephemeral.unknown, function: key_exchange, family: EPHEMERAL-DH, match: {},
+     quantum: vulnerable, security: unknown, cnsa1: insufficient_information, cnsa2: not_in_profile,
+     sources: [EXPERT-JUDGEMENT], label: "Classical (EC)DHE, group not reported", interpretation: true,
+     notes: "TLS 1.3 key exchange without a reported PQ group is (EC)DHE; Shodan does not report which classical group."}
+
+  - {id: kex.dh.broken, function: key_exchange, family: DH, match: {bits: {max: 1023}},
+     quantum: vulnerable, security: broken, cnsa1: outside_parameters, cnsa2: not_in_profile,
+     sources: [NIST-SP800-131A], label: "DH < 1024-bit"}
+  - {id: kex.dh.1024, function: key_exchange, family: DH, match: {bits: {min: 1024, max: 2047}},
+     quantum: vulnerable, security: deprecated, cnsa1: outside_parameters, cnsa2: not_in_profile,
+     sources: [NIST-SP800-131A, RFC9142], label: "DH 1024–2047-bit"}
+  - {id: kex.dh.2048-sha1, function: key_exchange, family: DH, match: {bits: {min: 2048, max: 3071}, hash: SHA-1},
+     quantum: vulnerable, security: legacy, cnsa1: outside_parameters, cnsa2: not_in_profile,
+     sources: [RFC9142, RFC9212], label: "DH 2048-bit with SHA-1 exchange hash"}
+  - {id: kex.dh.2048, function: key_exchange, family: DH, match: {bits: {min: 2048, max: 3071}},
+     quantum: vulnerable, security: acceptable, cnsa1: outside_parameters, cnsa2: not_in_profile,
+     sources: [RFC9151, RFC9212, NIST-IR-8547], label: "DH 2048-bit",
+     notes: "RFC 9212 states diffie-hellman-group14-sha256 MUST NOT be used in CNSA SSH."}
+  - {id: kex.dh.3072, function: key_exchange, family: DH, match: {bits: {min: 3072}},
+     quantum: vulnerable, security: recommended, cnsa1: approved, cnsa2: not_in_profile,
+     sources: [RFC9151, RFC9212, CNSA2-FAQ], label: "DH ≥ 3072-bit"}
+  - {id: kex.dh.unknown, function: key_exchange, family: DH, match: {},
+     quantum: vulnerable, security: unknown, cnsa1: insufficient_information, cnsa2: not_in_profile,
+     sources: [RFC9151], label: "DH (group size unknown)"}
+
+  - {id: kex.rsa-kt.3072, function: key_exchange, family: RSA-KT, match: {bits: {min: 3072, max: 4096}},
+     quantum: vulnerable, security: legacy, cnsa1: approved, cnsa2: not_in_profile,
+     sources: [RFC9151], label: "RSA key transport (3072/4096)",
+     notes: "Permitted by RFC 9151 for TLS 1.2 only. No forward secrecy: recorded traffic can be decrypted later with the server key, which makes harvest-now-decrypt-later exposure worse."}
+  - {id: kex.rsa-kt.weak, function: key_exchange, family: RSA-KT, match: {bits: {max: 2047}},
+     quantum: vulnerable, security: deprecated, cnsa1: outside_parameters, cnsa2: not_in_profile,
+     sources: [NIST-SP800-131A], label: "RSA key transport (< 2048)"}
+  - {id: kex.rsa-kt, function: key_exchange, family: RSA-KT, match: {},
+     quantum: vulnerable, security: legacy, cnsa1: insufficient_information, cnsa2: not_in_profile,
+     sources: [RFC9151, EXPERT-JUDGEMENT], label: "RSA key transport", interpretation: true,
+     notes: "No forward secrecy; removed from TLS 1.3. Key size from the certificate is required for CNSA 1.0."}
+  - {id: kex.rsa-kt.2048, function: key_exchange, family: RSA-KT, match: {bits: {min: 2048, max: 3071}},
+     quantum: vulnerable, security: legacy, cnsa1: outside_parameters, cnsa2: not_in_profile,
+     sources: [RFC9151], label: "RSA key transport (2048)"}
+  - {id: kex.anon, function: key_exchange, family: ANON-DH, match: {},
+     quantum: vulnerable, security: broken, cnsa1: explicitly_excluded, cnsa2: explicitly_excluded,
+     sources: [RFC9151], label: "Anonymous (unauthenticated) DH/ECDH",
+     notes: "No server authentication: trivially vulnerable to active man-in-the-middle."}
+  - {id: kex.psk, function: key_exchange, family: PSK, match: {},
+     quantum: unknown, security: unknown, cnsa1: not_in_profile, cnsa2: not_in_profile,
+     sources: [EXPERT-JUDGEMENT], label: "Pre-shared key", interpretation: true}
+  - {id: kex.export, function: key_exchange, family: EXPORT, match: {},
+     quantum: vulnerable, security: broken, cnsa1: explicitly_excluded, cnsa2: explicitly_excluded,
+     sources: [NIST-SP800-131A, RFC9151], label: "EXPORT-grade key exchange"}
+  - {id: kex.gss, function: key_exchange, family: GSSAPI, match: {},
+     quantum: unknown, security: unknown, cnsa1: not_in_profile, cnsa2: not_in_profile,
+     sources: [EXPERT-JUDGEMENT], label: "GSS-API key exchange", interpretation: true}
+
+  # ------------------------------------------------------------------ public keys (certificates / host keys)
+  - {id: pk.ml-dsa-87, function: public_key, family: ML-DSA, match: {level: 87},
+     quantum: resistant, security: recommended, cnsa1: not_in_profile, cnsa2: approved,
+     sources: [FIPS204, CNSA2-FAQ], label: "ML-DSA-87 key"}
+  - {id: pk.ml-dsa-other, function: public_key, family: ML-DSA, match: {level: [44, 65]},
+     quantum: resistant, security: recommended, cnsa1: not_in_profile, cnsa2: outside_parameters,
+     sources: [FIPS204, CNSA2-FAQ], label: "ML-DSA-44/65 key"}
+  - {id: pk.slh-dsa, function: public_key, family: SLH-DSA, match: {},
+     quantum: resistant, security: recommended, cnsa1: not_in_profile, cnsa2: explicitly_excluded,
+     sources: [CNSA2-FAQ], label: "SLH-DSA key", notes: "CNSA 2.0 FAQ: SLH-DSA is not approved for NSS."}
+  - {id: pk.rsa.broken, function: public_key, family: RSA, match: {bits: {max: 1023}},
+     quantum: vulnerable, security: broken, cnsa1: outside_parameters, cnsa2: not_in_profile,
+     sources: [NIST-SP800-131A], label: "RSA < 1024-bit"}
+  - {id: pk.rsa.1024, function: public_key, family: RSA, match: {bits: {min: 1024, max: 2047}},
+     quantum: vulnerable, security: deprecated, cnsa1: outside_parameters, cnsa2: not_in_profile,
+     sources: [NIST-SP800-131A], label: "RSA 1024–2047-bit"}
+  - {id: pk.rsa.2048, function: public_key, family: RSA, match: {bits: {min: 2048, max: 3071}},
+     quantum: vulnerable, security: acceptable, cnsa1: outside_parameters, cnsa2: not_in_profile,
+     sources: [RFC9151, NIST-IR-8547], label: "RSA 2048-bit",
+     notes: "112-bit classical security; NIST IR 8547 (draft) proposes deprecation after 2030."}
+  - {id: pk.rsa.3072, function: public_key, family: RSA, match: {bits: {min: 3072}},
+     quantum: vulnerable, security: recommended, cnsa1: approved, cnsa2: not_in_profile,
+     sources: [RFC9151, RFC9212, CNSA2-FAQ], label: "RSA ≥ 3072-bit"}
+  - {id: pk.rsa.unknown, function: public_key, family: RSA, match: {},
+     quantum: vulnerable, security: unknown, cnsa1: insufficient_information, cnsa2: not_in_profile,
+     sources: [RFC9151], label: "RSA (size unknown)"}
+  - {id: pk.ec.p384, function: public_key, family: EC, match: {curve: P-384},
+     quantum: vulnerable, security: recommended, cnsa1: approved, cnsa2: not_in_profile,
+     sources: [RFC9151, RFC9212], label: "EC P-384 key"}
+  - {id: pk.ec.p256, function: public_key, family: EC, match: {curve: P-256},
+     quantum: vulnerable, security: acceptable, cnsa1: outside_parameters, cnsa2: not_in_profile,
+     sources: [RFC9151], label: "EC P-256 key"}
+  - {id: pk.ec.p521, function: public_key, family: EC, match: {curve: P-521},
+     quantum: vulnerable, security: recommended, cnsa1: outside_parameters, cnsa2: not_in_profile,
+     sources: [RFC9151], label: "EC P-521 key"}
+  - {id: pk.ec.other-curve, function: public_key, family: EC, match: {curve: "*"},
+     quantum: vulnerable, security: unknown, cnsa1: outside_parameters, cnsa2: not_in_profile,
+     sources: [RFC9151], label: "EC key (other curve)"}
+  - {id: pk.ec.small, function: public_key, family: EC, match: {bits: {max: 223}},
+     quantum: vulnerable, security: deprecated, cnsa1: outside_parameters, cnsa2: not_in_profile,
+     sources: [NIST-SP800-131A], label: "EC key < 224-bit"}
+  - {id: pk.ec.bits384, function: public_key, family: EC, match: {bits: 384},
+     quantum: vulnerable, security: recommended, cnsa1: insufficient_information, cnsa2: not_in_profile,
+     sources: [RFC9151, EXPERT-JUDGEMENT], label: "EC 384-bit key (curve not reported)", interpretation: true,
+     notes: "384-bit EC keys are normally P-384, but brainpoolP384r1 is also 384-bit; install the 'x509' extra so the certificate can be parsed to confirm the curve."}
+  - {id: pk.ec.unknown, function: public_key, family: EC, match: {},
+     quantum: vulnerable, security: unknown, cnsa1: insufficient_information, cnsa2: not_in_profile,
+     sources: [RFC9151], label: "EC key (curve unknown)"}
+  - {id: pk.eddsa, function: public_key, family: EdDSA, match: {},
+     quantum: vulnerable, security: recommended, cnsa1: not_in_profile, cnsa2: not_in_profile,
+     sources: [FIPS186-5, NIST-IR-8547], label: "Ed25519 / Ed448 key"}
+  - {id: pk.dsa, function: public_key, family: DSA, match: {},
+     quantum: vulnerable, security: deprecated, cnsa1: not_in_profile, cnsa2: not_in_profile,
+     sources: [FIPS186-5], label: "DSA key", notes: "FIPS 186-5: DSA no longer approved for signature generation."}
+
+  # ------------------------------------------------------------------ signatures (scheme + hash)
+  - {id: sig.ml-dsa-87, function: signature, family: ML-DSA, match: {level: 87},
+     quantum: resistant, security: recommended, cnsa1: not_in_profile, cnsa2: approved,
+     sources: [FIPS204, CNSA2-FAQ, DRAFT-CNSA2-TLS, DRAFT-CNSA2-SSH], label: "ML-DSA-87"}
+  - {id: sig.ml-dsa-other, function: signature, family: ML-DSA, match: {level: [44, 65]},
+     quantum: resistant, security: recommended, cnsa1: not_in_profile, cnsa2: outside_parameters,
+     sources: [FIPS204, CNSA2-FAQ], label: "ML-DSA-44/65"}
+  - {id: sig.md5, function: signature, family: [RSA, ECDSA, DSA], match: {hash: MD5},
+     quantum: vulnerable, security: broken, cnsa1: outside_parameters, cnsa2: not_in_profile,
+     sources: [NIST-SP800-131A], label: "Signature with MD5"}
+  - {id: sig.sha1, function: signature, family: [RSA, ECDSA, DSA], match: {hash: SHA-1},
+     quantum: vulnerable, security: deprecated, cnsa1: outside_parameters, cnsa2: not_in_profile,
+     sources: [NIST-SP800-131A], label: "Signature with SHA-1"}
+  - {id: sig.dsa, function: signature, family: DSA, match: {},
+     quantum: vulnerable, security: deprecated, cnsa1: not_in_profile, cnsa2: not_in_profile,
+     sources: [FIPS186-5], label: "DSA signature"}
+  - {id: sig.rsa.sha256, function: signature, family: RSA, match: {hash: [SHA-224, SHA-256]},
+     quantum: vulnerable, security: acceptable, cnsa1: outside_parameters, cnsa2: not_in_profile,
+     sources: [RFC9151], label: "RSA with SHA-256", notes: "CNSA 1.0 requires SHA-384 signatures with RSA ≥ 3072."}
+  - {id: sig.rsa.sha384-3072, function: signature, family: RSA, match: {hash: [SHA-384, SHA-512], key_bits: {min: 3072}},
+     quantum: vulnerable, security: recommended, cnsa1: approved, cnsa2: not_in_profile,
+     sources: [RFC9151, RFC9212], label: "RSA ≥ 3072 with SHA-384/512"}
+  - {id: sig.rsa.sha384-small, function: signature, family: RSA, match: {hash: [SHA-384, SHA-512], key_bits: {max: 3071}},
+     quantum: vulnerable, security: acceptable, cnsa1: outside_parameters, cnsa2: not_in_profile,
+     sources: [RFC9151], label: "RSA < 3072 with SHA-384/512"}
+  - {id: sig.rsa.sha384, function: signature, family: RSA, match: {hash: [SHA-384, SHA-512]},
+     quantum: vulnerable, security: recommended, cnsa1: insufficient_information, cnsa2: not_in_profile,
+     sources: [RFC9151], label: "RSA with SHA-384/512 (signer key size unknown)"}
+  - {id: sig.rsa.unknown, function: signature, family: RSA, match: {},
+     quantum: vulnerable, security: unknown, cnsa1: insufficient_information, cnsa2: not_in_profile,
+     sources: [RFC9151], label: "RSA signature (hash unknown)"}
+  - {id: sig.ecdsa.p384-sha384, function: signature, family: ECDSA, match: {hash: [SHA-384, SHA-512], key_curve: P-384},
+     quantum: vulnerable, security: recommended, cnsa1: approved, cnsa2: not_in_profile,
+     sources: [RFC9151, RFC9212], label: "ECDSA P-384 with SHA-384"}
+  - {id: sig.ecdsa.sha384, function: signature, family: ECDSA, match: {hash: [SHA-384, SHA-512]},
+     quantum: vulnerable, security: recommended, cnsa1: insufficient_information, cnsa2: not_in_profile,
+     sources: [RFC9151], label: "ECDSA with SHA-384/512 (signer curve unknown)"}
+  - {id: sig.ecdsa.sha256, function: signature, family: ECDSA, match: {hash: [SHA-224, SHA-256]},
+     quantum: vulnerable, security: acceptable, cnsa1: outside_parameters, cnsa2: not_in_profile,
+     sources: [RFC9151], label: "ECDSA with SHA-256"}
+  - {id: sig.ecdsa.unknown, function: signature, family: ECDSA, match: {},
+     quantum: vulnerable, security: unknown, cnsa1: insufficient_information, cnsa2: not_in_profile,
+     sources: [RFC9151], label: "ECDSA signature"}
+  - {id: sig.eddsa, function: signature, family: EdDSA, match: {},
+     quantum: vulnerable, security: recommended, cnsa1: not_in_profile, cnsa2: not_in_profile,
+     sources: [FIPS186-5], label: "EdDSA (Ed25519/Ed448)"}
+  - {id: sig.anon, function: signature, family: ANON, match: {},
+     quantum: not_applicable, security: broken, cnsa1: explicitly_excluded, cnsa2: explicitly_excluded,
+     sources: [RFC9151], label: "No authentication (anonymous suite)"}
+  - {id: sig.slh-dsa, function: signature, family: SLH-DSA, match: {},
+     quantum: resistant, security: recommended, cnsa1: not_in_profile, cnsa2: explicitly_excluded,
+     sources: [CNSA2-FAQ], label: "SLH-DSA"}
+
+  # ------------------------------------------------------------------ symmetric encryption
+  - {id: sym.aes256-gcm, function: symmetric_encryption, family: AES, match: {key_bits: 256, mode: GCM},
+     quantum: resistant, security: recommended, cnsa1: approved, cnsa2: approved,
+     sources: [RFC9151, RFC9212, CNSA2-FAQ], label: "AES-256-GCM"}
+  - {id: sym.aes256-other, function: symmetric_encryption, family: AES, match: {key_bits: 256},
+     quantum: resistant, security: acceptable, cnsa1: outside_parameters, cnsa2: outside_parameters,
+     sources: [RFC9151, RFC9212, CNSA2-FAQ], label: "AES-256 (non-GCM mode)",
+     notes: "AES-256 is CNSA-approved; the CNSA TLS and SSH profiles require GCM mode."}
+  - {id: sym.aes256-cbc, function: symmetric_encryption, family: AES, match: {key_bits: 256, mode: CBC},
+     quantum: resistant, security: legacy, cnsa1: outside_parameters, cnsa2: outside_parameters,
+     sources: [RFC9151, EXPERT-JUDGEMENT], label: "AES-256-CBC", interpretation: true,
+     notes: "CBC modes in TLS/SSH have a history of padding-oracle attacks; AEAD modes are preferred."}
+  - {id: sym.aes128-cbc, function: symmetric_encryption, family: AES, match: {key_bits: 128, mode: CBC},
+     quantum: reduced_margin, security: legacy, cnsa1: outside_parameters, cnsa2: outside_parameters,
+     sources: [RFC9151, EXPERT-JUDGEMENT], label: "AES-128-CBC", interpretation: true}
+  - {id: sym.aes128, function: symmetric_encryption, family: AES, match: {key_bits: [128, 192]},
+     quantum: reduced_margin, security: acceptable, cnsa1: outside_parameters, cnsa2: outside_parameters,
+     sources: [CNSA2-FAQ], label: "AES-128/192",
+     notes: "Not broken by quantum computers, but CNSA requires 256-bit keys."}
+  - {id: sym.aes.unknown, function: symmetric_encryption, family: AES, match: {},
+     quantum: unknown, security: unknown, cnsa1: insufficient_information, cnsa2: insufficient_information,
+     sources: [CNSA2-FAQ], label: "AES (key size unknown)"}
+  - {id: sym.chacha20, function: symmetric_encryption, family: CHACHA20-POLY1305, match: {},
+     quantum: resistant, security: recommended, cnsa1: not_in_profile, cnsa2: not_in_profile,
+     sources: [RFC9151], label: "ChaCha20-Poly1305"}
+  - {id: sym.camellia, function: symmetric_encryption, family: [CAMELLIA, ARIA], match: {},
+     quantum: unknown, security: acceptable, cnsa1: not_in_profile, cnsa2: not_in_profile,
+     sources: [EXPERT-JUDGEMENT], label: "Camellia / ARIA", interpretation: true}
+  - {id: sym.3des, function: symmetric_encryption, family: 3DES, match: {},
+     quantum: vulnerable, security: deprecated, cnsa1: not_in_profile, cnsa2: not_in_profile,
+     sources: [NIST-SP800-131A], label: "Triple DES", notes: "Disallowed for encryption after 2023 (SP 800-131A); 64-bit block (Sweet32)."}
+  - {id: sym.legacy-block, function: symmetric_encryption, family: [SEED, IDEA, BLOWFISH, CAST128], match: {},
+     quantum: unknown, security: legacy, cnsa1: not_in_profile, cnsa2: not_in_profile,
+     sources: [EXPERT-JUDGEMENT], label: "Legacy block cipher (SEED/IDEA/Blowfish/CAST)", interpretation: true}
+  - {id: sym.des, function: symmetric_encryption, family: DES, match: {},
+     quantum: vulnerable, security: broken, cnsa1: not_in_profile, cnsa2: not_in_profile,
+     sources: [NIST-SP800-131A], label: "DES"}
+  - {id: sym.rc4, function: symmetric_encryption, family: [RC4, RC2], match: {},
+     quantum: not_applicable, security: broken, cnsa1: not_in_profile, cnsa2: not_in_profile,
+     sources: [RFC7465], label: "RC4 / RC2"}
+  - {id: sym.null, function: symmetric_encryption, family: "NULL", match: {},
+     quantum: not_applicable, security: broken, cnsa1: explicitly_excluded, cnsa2: explicitly_excluded,
+     sources: [RFC9151], label: "No encryption (NULL)"}
+
+  # ------------------------------------------------------------------ MAC / integrity
+  - {id: mac.aead-gcm256, function: mac, family: AEAD, match: {cipher: AES-256-GCM},
+     quantum: resistant, security: recommended, cnsa1: approved, cnsa2: approved,
+     sources: [RFC9151, RFC9212], label: "AEAD (AES-256-GCM)"}
+  - {id: mac.aead, function: mac, family: AEAD, match: {},
+     quantum: resistant, security: recommended, cnsa1: not_in_profile, cnsa2: not_in_profile,
+     sources: [RFC9151], label: "AEAD (implicit integrity)",
+     notes: "Integrity provided by the AEAD cipher; CNSA status follows the cipher."}
+  - {id: mac.hmac.sha2, function: mac, family: HMAC, match: {hash: [SHA-256, SHA-384, SHA-512]},
+     quantum: resistant, security: recommended, cnsa1: not_in_profile, cnsa2: not_in_profile,
+     sources: [RFC9151, RFC9212], label: "HMAC-SHA-2",
+     notes: "Secure, but the CNSA TLS/SSH profiles use AEAD (AES-256-GCM) integrity instead."}
+  - {id: mac.hmac.sha1, function: mac, family: HMAC, match: {hash: SHA-1},
+     quantum: resistant, security: legacy, cnsa1: not_in_profile, cnsa2: not_in_profile,
+     sources: [NIST-SP800-131A, EXPERT-JUDGEMENT], label: "HMAC-SHA-1", interpretation: true,
+     notes: "HMAC-SHA-1 is not practically broken, but SHA-1 based constructions should be phased out."}
+  - {id: mac.hmac.md5, function: mac, family: HMAC, match: {hash: MD5},
+     quantum: unknown, security: deprecated, cnsa1: not_in_profile, cnsa2: not_in_profile,
+     sources: [EXPERT-JUDGEMENT], label: "HMAC-MD5", interpretation: true}
+  - {id: mac.hmac.other, function: mac, family: HMAC, match: {},
+     quantum: unknown, security: legacy, cnsa1: not_in_profile, cnsa2: not_in_profile,
+     sources: [EXPERT-JUDGEMENT], label: "HMAC (other hash)", interpretation: true}
+  - {id: mac.umac128, function: mac, family: UMAC, match: {bits: 128},
+     quantum: resistant, security: acceptable, cnsa1: not_in_profile, cnsa2: not_in_profile,
+     sources: [EXPERT-JUDGEMENT], label: "UMAC-128", interpretation: true}
+  - {id: mac.umac64, function: mac, family: UMAC, match: {bits: 64},
+     quantum: reduced_margin, security: acceptable, cnsa1: not_in_profile, cnsa2: not_in_profile,
+     sources: [EXPERT-JUDGEMENT], label: "UMAC-64 (64-bit tag)", interpretation: true,
+     notes: "OpenSSH default; the 64-bit tag gives a smaller forgery margin than 128-bit MACs."}
+  - {id: mac.none, function: mac, family: "NONE", match: {},
+     quantum: not_applicable, security: broken, cnsa1: explicitly_excluded, cnsa2: explicitly_excluded,
+     sources: [RFC9212], label: "No integrity protection"}
+
+  # ------------------------------------------------------------------ hashes (PRF / handshake hash)
+  - {id: hash.sha384, function: hash, family: SHA-384, match: {},
+     quantum: resistant, security: recommended, cnsa1: approved, cnsa2: approved,
+     sources: [RFC9151, CNSA2-FAQ], label: "SHA-384"}
+  - {id: hash.sha512, function: hash, family: SHA-512, match: {},
+     quantum: resistant, security: recommended, cnsa1: not_in_profile, cnsa2: approved,
+     sources: [CNSA2-FAQ, RFC9212], label: "SHA-512",
+     notes: "Added in CNSA 2.0. CNSA 1.0 names SHA-384, although RFC 9212 uses SHA-512 inside DH key exchange methods."}
+  - {id: hash.sha256, function: hash, family: [SHA-256, SHA-224], match: {},
+     quantum: reduced_margin, security: recommended, cnsa1: outside_parameters, cnsa2: outside_parameters,
+     sources: [RFC9151, CNSA2-FAQ], label: "SHA-256", notes: "SHA-2 family, but CNSA requires SHA-384 (or SHA-512 in CNSA 2.0)."}
+  - {id: hash.sha1, function: hash, family: SHA-1, match: {},
+     quantum: not_applicable, security: deprecated, cnsa1: not_in_profile, cnsa2: not_in_profile,
+     sources: [NIST-SP800-131A], label: "SHA-1"}
+  - {id: hash.md5, function: hash, family: MD5, match: {},
+     quantum: not_applicable, security: broken, cnsa1: not_in_profile, cnsa2: not_in_profile,
+     sources: [NIST-SP800-131A], label: "MD5"}
+  - {id: hash.sha3, function: hash, family: [SHA3-256, SHA3-384, SHA3-512, SHAKE], match: {},
+     quantum: resistant, security: recommended, cnsa1: not_in_profile, cnsa2: explicitly_excluded,
+     sources: [CNSA2-FAQ], label: "SHA-3 / SHAKE", notes: "CNSA 2.0 FAQ: SHA-3 is not approved as a general-purpose hash."}
+
+  # ------------------------------------------------------------------ not covered by guidance
+  - {id: comp.any, function: compression, family: [NONE, ZLIB, ZLIB-DELAYED], match: {},
+     quantum: not_applicable, security: acceptable, cnsa1: not_covered, cnsa2: not_covered,
+     sources: [EXPERT-JUDGEMENT], label: "Transport compression", interpretation: true}
+  - {id: signalling.any, function: signalling, family: SIGNAL, match: {},
+     quantum: not_applicable, security: acceptable, cnsa1: not_covered, cnsa2: not_covered,
+     sources: [EXPERT-JUDGEMENT], label: "Protocol signalling pseudo-algorithm"}

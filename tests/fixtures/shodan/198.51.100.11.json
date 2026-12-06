@@ -1,0 +1,257 @@
+{
+ "ip_str": "198.51.100.11",
+ "org": "Example Org",
+ "asn": "AS64500",
+ "last_update": "2026-11-22T03:00:00.000000",
+ "ports": [
+  22,
+  25,
+  443
+ ],
+ "data": [
+  {
+   "port": 443,
+   "transport": "tcp",
+   "data": "HTTP/1.1 200 OK\r\nServer: Microsoft-IIS/7.5\r\n",
+   "timestamp": "2026-11-20T03:00:00.000000",
+   "hostnames": [],
+   "_shodan": {
+    "module": "https",
+    "crawler": "fixture"
+   },
+   "product": "Microsoft IIS httpd",
+   "version": "7.5",
+   "ssl": {
+    "versions": [
+     "-SSLv2",
+     "SSLv3",
+     "TLSv1",
+     "TLSv1.1",
+     "TLSv1.2",
+     "-TLSv1.3"
+    ],
+    "cipher": {
+     "version": "TLSv1.2",
+     "name": "AES256-SHA",
+     "bits": 256
+    },
+    "cert": {
+     "sig_alg": "sha256WithRSAEncryption",
+     "pubkey": {
+      "type": "rsa",
+      "bits": 2048
+     },
+     "expired": true,
+     "expires": "20261029120000Z",
+     "issued": "20251024120000Z",
+     "subject": {
+      "CN": "legacy.example.test"
+     },
+     "issuer": {
+      "CN": "Example RSA CA"
+     },
+     "version": 2,
+     "serial": 1,
+     "fingerprint": {
+      "sha1": "0000000000000000000000000000000000000000",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "extensions": []
+    },
+    "chain": [
+     "-----BEGIN CERTIFICATE-----\nMIIDQzCCAaugAwIBAgIUOO4QWomQggf++9K0mGpFzc9Z5WkwDQYJKoZIhvcNAQEL\nBQAwGTEXMBUGA1UEAwwORXhhbXBsZSBSU0EgQ0EwHhcNMjUxMDI0MTIwMDAwWhcN\nMjYxMDI5MTIwMDAwWjAeMRwwGgYDVQQDDBNsZWdhY3kuZXhhbXBsZS50ZXN0MIIB\nIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAvfWjkjPAx9uGSmqd21jdLXqg\nUsFbGKinUTzULZyveloWzdww6sFI7irQCW6oZHUCANnxBgNO3MgwBSF8VB5CDQeZ\nkBFlHGsDgZEzH0y2PGQOs0Ehw2db5rA9Cmmr50ftrris4HilkG6H7s8RCDhvyuIF\nAimbJolhaeJRe/XoNsIbjPrBpj33G7ROSWBosjUz/FudULxaT9JXpgSsOtfXonwq\nxPKksqYXR0TLwkq48voN8CIhHzllUnegqVFlQZcp1ZOf4Y8lKSrXAt5CzAuXPBCq\nd4uyPyCAuhiIsBPTyC35YbBUGC0ENE/Yfhf0DIGvPbgQAUj/doene55scMUfeQID\nAQABMA0GCSqGSIb3DQEBCwUAA4IBgQAuP9/L+5UH1Zn/uo1AnF/IsN7QAj1v/RAH\n/2JqWPTQ3ybRDLDcko2IonztM3xLcMWWYArZ2toRSvKJV+YYDdPnWWY1B7C1sM2l\n7EArtll4mWeanEr/34l2hC0IX6YDcU8Na06bW2FP++uYp+0vUhbum9kPsBxQy/C1\njGC+iEmPPGsDVVfioms8crkEWmaKaQMHKUsxsMFVisZyv4TwOZhCZ7My7s89nV/i\nhLBVC3kTn15MMjnMjaVc0YvE57ol84D4YhAjWFOCXqZmhQQEXM9k44tMyqKZF69p\n7apCh5VbLq8VA1TBDAIKmoxTX1yKbp08pcUfyap6HdPxdFSDH//l1f1oLceY/IEF\nej3cwR8aOqa0RS+6SWZcNCnu4g5vdfo3XwF+YROaHodvC3z4dzKzNddZ8xLaGEpx\nHvHmzd2pu1UT55tqZsgT5ZInf5kXu3y2FAfKnMFcMjQAN3yleA11VboA9gPLl1gh\npwTKQbvOGhScL97pBTtQ69dqpVJoBmo=\n-----END CERTIFICATE-----\n",
+     "-----BEGIN CERTIFICATE-----\nMIIDvjCCAiagAwIBAgIUVPPMdLJErDKHnkZ1mpvnMCs/RpswDQYJKoZIhvcNAQEL\nBQAwGTEXMBUGA1UEAwwORXhhbXBsZSBSU0EgQ0EwHhcNMjUxMDI0MTIwMDAwWhcN\nMjcwOTI0MTIwMDAwWjAZMRcwFQYDVQQDDA5FeGFtcGxlIFJTQSBDQTCCAaIwDQYJ\nKoZIhvcNAQEBBQADggGPADCCAYoCggGBAJkXd6YC95Hmse/0gn5n/Tu8b8GKJWcj\nBfCU8oJX837Gn9hmPcl5bi/ReXSF1OOrjeFxAlTK1E4q0AC4dlS+rrtCTitTbX9G\nhHbLs4fKGJnFePAcdKtooF7R9hxl8u7YNc5yys48IGcP6UoSHMueDszdOW8029xC\nmxeD56yufMjrqjzLCnebam5txlqXnx3fw+sqX8BN9UkCmj+iClCGSkKkVXg+aSSS\n0URbkXiqGpAjyUeq/+LBt7MDgHpFtnZLntlaEQ6sYVocTTnQZq8qWvClJhjag5v7\nSzWQKkz3prazVtYohztfD7apbimZS4321YJ8tP59bUxrGs6cVn97FiciEQd4Epjh\n1ziKSaIan7LQyzIy+SGapJLNoi426vcSKyaavbcBNDsyCVvfGVeYqlQfmqShmg8+\nXtQF1TRx9KtaypyI70a7aAKNamgxBPJrp2czNc/1DkDf4w0q5SuXHJ+lOSNZbhqF\nvPA+A5kIekZPAzlKjcd3kdFxpaBfMxVucQIDAQABMA0GCSqGSIb3DQEBCwUAA4IB\ngQAAAbs/WtH6EBHGdYrFizEr797IodqMBf9/2jrNpAdidvCZCuPUEcJ1w/AE7pg7\nb86VEYkDiZrpESnYmjfhzzErOJWhLNUqinCt2qghKtdud+4BmVNRp9hl5nmbCQTo\nUAMUX4g4Rd+1m8O00gxWyBZIylWT79dSlBIAr9COORTbUf3diBumrADwuP0cMZTR\nRDdsHSI5QbqAJDI5Z4LAxOMyaFtIWxaORV12BdclqqyuJM8YjChOAF/l6n5NPfOG\n52PiNxN7sxxP6h0RYu18D2+pXrMb5/ghbutXOia15lcWtgr4CH/MjXGEYwGFEhFd\nvI5Jkv7XFu0E5NeGDVq0SlIFCMNxx4Bz/1ma4gibbyRgmZTugtBYuJkJVJVMPaZK\nqr0g9f6FdRcvdnuWmifL2SEv8tGdSsyNdEiZlvw6pj7diL88xJeV7mldC5n1S8p2\n3xE1EyQj+J4q2L/ZxsdCQCP6sKWPorwzvVplb3YVRnVebDLERwc7FSxioQZmu4xo\nrS8=\n-----END CERTIFICATE-----\n"
+    ],
+    "jarm": "00000000000000000000000000000000000000000000000000000000000000",
+    "alpn": [
+     "h2",
+     "http/1.1"
+    ],
+    "ciphers": [
+     {
+      "version": "TLSv1.2",
+      "name": "AES256-SHA"
+     },
+     {
+      "version": "TLSv1.2",
+      "name": "AES128-SHA"
+     },
+     {
+      "version": "TLSv1.2",
+      "name": "DES-CBC3-SHA"
+     },
+     {
+      "version": "TLSv1.2",
+      "name": "ECDHE-RSA-AES256-SHA384"
+     },
+     {
+      "version": "TLSv1.2",
+      "name": "ECDHE-RSA-AES128-GCM-SHA256"
+     },
+     {
+      "version": "TLSv1.2",
+      "name": "DHE-RSA-AES256-SHA"
+     },
+     {
+      "version": "TLSv1.1",
+      "name": "AES256-SHA"
+     },
+     {
+      "version": "TLSv1.1",
+      "name": "DES-CBC3-SHA"
+     },
+     {
+      "version": "TLSv1.1",
+      "name": "RC4-SHA"
+     },
+     {
+      "version": "TLSv1",
+      "name": "AES256-SHA"
+     },
+     {
+      "version": "TLSv1",
+      "name": "DES-CBC3-SHA"
+     },
+     {
+      "version": "TLSv1",
+      "name": "RC4-SHA"
+     },
+     {
+      "version": "SSLv3",
+      "name": "RC4-MD5"
+     },
+     {
+      "version": "SSLv3",
+      "name": "DES-CBC3-SHA"
+     }
+    ],
+    "kex_groups": [],
+    "dhparams": {
+     "bits": 1024,
+     "generator": 2,
+     "prime": "...",
+     "public_key": "..."
+    }
+   }
+  },
+  {
+   "port": 22,
+   "transport": "tcp",
+   "data": "SSH-2.0-OpenSSH_5.3\r\nKey type: ssh-rsa\r\n",
+   "timestamp": "2026-11-21T03:00:00.000000",
+   "hostnames": [],
+   "_shodan": {
+    "module": "ssh",
+    "crawler": "fixture"
+   },
+   "product": "OpenSSH",
+   "version": "5.3",
+   "ssh": {
+    "kex": {
+     "kex_algorithms": [
+      "diffie-hellman-group-exchange-sha256",
+      "diffie-hellman-group-exchange-sha1",
+      "diffie-hellman-group14-sha1",
+      "diffie-hellman-group1-sha1"
+     ],
+     "server_host_key_algorithms": [
+      "ssh-rsa",
+      "ssh-dss"
+     ],
+     "encryption_algorithms": [
+      "aes128-ctr",
+      "aes192-ctr",
+      "aes256-ctr",
+      "arcfour256",
+      "arcfour128",
+      "aes128-cbc",
+      "3des-cbc",
+      "blowfish-cbc",
+      "cast128-cbc",
+      "aes192-cbc",
+      "aes256-cbc",
+      "arcfour",
+      "rijndael-cbc@lysator.liu.se"
+     ],
+     "mac_algorithms": [
+      "hmac-md5",
+      "hmac-sha1",
+      "umac-64@openssh.com",
+      "hmac-ripemd160",
+      "hmac-sha1-96",
+      "hmac-md5-96"
+     ],
+     "compression_algorithms": [
+      "none",
+      "zlib@openssh.com"
+     ],
+     "languages": [
+      ""
+     ],
+     "kex_follows": false,
+     "unused": 0
+    },
+    "cipher": "aes128-ctr",
+    "mac": "hmac-md5",
+    "type": "ssh-rsa",
+    "key": "AAAAB3NzaC1yc2EAAAADAQABAAAAgQDGmgiSI7471QyBvLY/v+Do+3ZY1dBZtiRFpvhArOWo4eSreAc+ofrMAgWJw32pN+w9FgvMBhMk0isZiw1FMMoIHxr56MoIy3tA1ch316DzFdP4M0t6weCU6FaNTaJwIExvh/wPRclehU2gfynMML6CvFQqcBu28ORiRBhJXs20nQ==",
+    "fingerprint": "cc:dd",
+    "hassh": "11111111111111111111111111111111"
+   }
+  },
+  {
+   "port": 25,
+   "transport": "tcp",
+   "data": "220 mail.example.test ESMTP Postfix\r\n",
+   "timestamp": "2026-11-22T03:00:00.000000",
+   "hostnames": [],
+   "_shodan": {
+    "module": "smtp",
+    "crawler": "fixture"
+   },
+   "product": "Postfix smtpd",
+   "ssl": {
+    "versions": [
+     "TLSv1",
+     "TLSv1.2"
+    ],
+    "cipher": {
+     "version": "TLSv1.2",
+     "name": "ECDHE-RSA-AES256-GCM-SHA384",
+     "bits": 256
+    },
+    "cert": {
+     "sig_alg": "sha256WithRSAEncryption",
+     "pubkey": {
+      "type": "rsa",
+      "bits": 2048
+     },
+     "expired": false,
+     "expires": "20270924120000Z",
+     "issued": "20251024120000Z",
+     "subject": {
+      "CN": "mail.example.test"
+     },
+     "issuer": {
+      "CN": "mail.example.test"
+     },
+     "version": 2,
+     "serial": 1,
+     "fingerprint": {
+      "sha1": "0000000000000000000000000000000000000000",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "extensions": []
+    },
+    "chain": [
+     "-----BEGIN CERTIFICATE-----\nMIICxDCCAaygAwIBAgIUKOd/yVRv2wbXaZzsAww2xQfMo8swDQYJKoZIhvcNAQEL\nBQAwHDEaMBgGA1UEAwwRbWFpbC5leGFtcGxlLnRlc3QwHhcNMjUxMDI0MTIwMDAw\nWhcNMjcwOTI0MTIwMDAwWjAcMRowGAYDVQQDDBFtYWlsLmV4YW1wbGUudGVzdDCC\nASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBAKt/dZNfYnuWnMeba2fXbfeo\nI3o2qszGeTatdirDyfpa2Ypf7EXWx3V2Cl/22GTxCC3C0gibjndvXuVoasP8IhjV\nhy6BnLRUZWLLeokU76u306KSjjUPPwdF+qF2oz16gmxoSVE7kGvpFQHhxshcXNda\nTPDVhMgk5yZbdfbnl17cHAIseaGZMo8G5VJRdCgHU1pxammy3i9Q8lgldgwqKodQ\nZLjD5ftiCLFARG04jPgc12Vz6xVStiHroTcVlCtGWUx9HviF1AX5gaNV41F9TEW2\nKB0r8SW8xqgvFmNVELhpGEJAuXpbaRaH1cPMaEHPWJBKJrYTBjsDhTUyd6KahrEC\nAwEAATANBgkqhkiG9w0BAQsFAAOCAQEASRjTInuPq43lW3TRDyaVAFZe6ISiC+e7\nX3vH7ZIDeTsP4d9Xpkl8g/G32OlsCXkmwz4DYOpu3LoneANCB77zj1Wqk/Kv+MGh\nBhG71Gev5kCt5IKhMrXorOBI2AA2AIUT2VNsYPHomPaMhp7lq8UgaOSEK/B2KRVL\no015/fMiQQAKVhKpRVl+OG+L5l3vbXbboWjdKrh7heaLzdd3ZddbvrqrX07WTwpa\neUeJE1yPnVRIknPCNhQHvMnKU9aWrW1UDURnmn6SFtqyQyB0DHj6mQ7RXOoGz5GN\n0y+u19eIm+pnIjP1lmRDIE00RyJp/wdIPMedpGFrCrrobgS0Gx42Pg==\n-----END CERTIFICATE-----\n"
+    ],
+    "jarm": "00000000000000000000000000000000000000000000000000000000000000",
+    "alpn": [
+     "h2",
+     "http/1.1"
+    ]
+   }
+  }
+ ]
+}

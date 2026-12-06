@@ -1,0 +1,104 @@
+{
+ "ip_str": "198.51.100.13",
+ "org": "Example Org",
+ "asn": "AS64500",
+ "last_update": "2026-11-23T02:00:00.000000",
+ "ports": [
+  80,
+  500,
+  3389,
+  8443
+ ],
+ "data": [
+  {
+   "port": 80,
+   "transport": "tcp",
+   "data": "HTTP/1.1 301 Moved Permanently\r\nServer: nginx\r\n",
+   "timestamp": "2026-11-23T00:00:00.000000",
+   "hostnames": [],
+   "_shodan": {
+    "module": "http",
+    "crawler": "fixture"
+   },
+   "product": "nginx"
+  },
+  {
+   "port": 3389,
+   "transport": "tcp",
+   "data": "Remote Desktop Protocol\n",
+   "timestamp": "2026-11-23T01:00:00.000000",
+   "hostnames": [],
+   "_shodan": {
+    "module": "rdp",
+    "crawler": "fixture"
+   }
+  },
+  {
+   "port": 8443,
+   "transport": "tcp",
+   "data": "HTTP/1.1 200 OK\r\n",
+   "timestamp": "2026-05-02T01:00:00.000000",
+   "hostnames": [],
+   "_shodan": {
+    "module": "https",
+    "crawler": "fixture"
+   },
+   "ssl": {
+    "cipher": {
+     "version": "TLSv1.3",
+     "name": "TLS_AES_256_GCM_SHA384",
+     "bits": 256
+    },
+    "cert": {
+     "sig_alg": "sha384WithRSAEncryption",
+     "pubkey": {
+      "type": "rsa",
+      "bits": 4096
+     },
+     "expired": false,
+     "expires": "20270924120000Z",
+     "issued": "20251024120000Z",
+     "subject": {
+      "CN": "vpn.example.test"
+     },
+     "issuer": {
+      "CN": "Example RSA CA"
+     },
+     "version": 2,
+     "serial": 1,
+     "fingerprint": {
+      "sha1": "0000000000000000000000000000000000000000",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "extensions": []
+    },
+    "chain": [
+     "-----BEGIN CERTIFICATE-----\nMIIEQDCCAqigAwIBAgIUcJrLwffvXRkWKf/oWjJh7Xrd9EAwDQYJKoZIhvcNAQEM\nBQAwGTEXMBUGA1UEAwwORXhhbXBsZSBSU0EgQ0EwHhcNMjUxMDI0MTIwMDAwWhcN\nMjcwOTI0MTIwMDAwWjAbMRkwFwYDVQQDDBB2cG4uZXhhbXBsZS50ZXN0MIICIjAN\nBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAsqssZ4RA7Zo/l28Zc4QkIeCux1Us\nSCoDEQDYiWmM3tU17edUOWm/l5T+FayxircN71JV4XjnXjsp2YfKRpOFeeDqF6Bb\nZ958008FOExHvypbzDYUKUZAlHcr0oLCLellUQxGrPd0rVBMuurnyjlTCS3/pHAC\nX1US9zxJ+aPTOXVwpPZBPJVUlSplC5i1r6/yaPelyyzXs8hPxRf+uRYtW0Bg+fNF\nfhTlUlltyeCNiDGD5SslKo+d2+PP+qVFJXVhg2JiXVAVe5rdFx0ES5pSYbbgYBNt\nUOOGvhU7AWEGJ/NUHhuRRl/BITuvokhTgwWitDYvDlEZiPMQ7pfhXkQXGohhOj1e\nkNZZEF/WLIfNg3FvpNE9JyPwplgyQYxd57AGQcI3BHW3oHprCsKZz8kAg0IOKYty\n8VR/LTn0sx6+WeYIU2tCZoaPDVfZp24XfeTFZmh1dNxy1J41gu98Ku3mGlDyr6Jo\naQgpDu/M9dyqr89+EIFB59MQG5xre7FMRWNERDuA0lwgEmowqg5tDARV1CN3bCTI\nqTI8g7zife/sol5ZDJW71VWKmrSDWDVPinoaJ8BG/YRKw18B/a6TRxZogeB9LfCs\nWHyeOlNHxHQl54wIGHqMJPEXD8j6D7rsgZMUjxE01rsJQ/4iSpNB9Y05GFQcCnFZ\nd7OVoVOteXDMKz0CAwEAATANBgkqhkiG9w0BAQwFAAOCAYEAIBTJkz6y8Zp6rkI6\n2mjMVHYXDN7BvWcI0Dq3LXy58++joapmUaTc0a9GDVo3a40JC6j3Q9ooeVZpGF2B\n4HY8Q2K7Ca7uCM2YFpKvyYOqdi5Gu08I50lMaC+jxDnVq3AkypYZfqj48Qh+V+6S\ni98RkBIjAuRfd9qS3AAXjNb4XsAY1XS4DSSW3+xFe2wqT9hK5rc2rN2+CTcpaAoF\ntX1XNLdawYEdZ+8WU+n+U+E5eheFEPDW4z3mSmwR7cGbEWGe5YH5t6ydScDQLvfz\nBmLd2Jm86XM0rY94H8p7XbHJEeEwngyyumyR/iSGdllJNzPprU+ky16E1ZOYfNp+\nhc4mGRfyz2LDqCcVv3qJjn10zrGZgxAPQxbHWbfyLYVz6tFJznan70Vj8QpUEIlb\nGfgDeaRKTuxGBKy289JsAbxJ59Q4q2rV4+rYieDo/IM500ZDcSKgh/tlKgAARp+A\n2C3JIKED2rrrcLWrRSXTlCJCl6aS8T0ASDbp1jBpQFEYC5sR\n-----END CERTIFICATE-----\n"
+    ],
+    "jarm": "00000000000000000000000000000000000000000000000000000000000000",
+    "alpn": [
+     "h2",
+     "http/1.1"
+    ],
+    "unstable": [
+     "versions"
+    ]
+   }
+  },
+  {
+   "port": 500,
+   "transport": "udp",
+   "data": "VendorID: ...\n",
+   "timestamp": "2026-11-23T02:00:00.000000",
+   "hostnames": [],
+   "_shodan": {
+    "module": "ike",
+    "crawler": "fixture"
+   },
+   "isakmp": {
+    "version": "1.0",
+    "exchange_type": 2
+   }
+  }
+ ]
+}

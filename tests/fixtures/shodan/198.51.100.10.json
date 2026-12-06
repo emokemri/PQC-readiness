@@ -1,0 +1,175 @@
+{
+ "ip_str": "198.51.100.10",
+ "org": "Example Org",
+ "asn": "AS64500",
+ "last_update": "2026-11-27T08:15:00.000000",
+ "ports": [
+  22,
+  443
+ ],
+ "data": [
+  {
+   "port": 443,
+   "transport": "tcp",
+   "data": "HTTP/1.1 200 OK\r\nServer: nginx\r\n",
+   "timestamp": "2026-11-27T08:15:00.000000",
+   "hostnames": [],
+   "_shodan": {
+    "module": "https",
+    "crawler": "fixture"
+   },
+   "product": "nginx",
+   "version": "1.27.3",
+   "ssl": {
+    "versions": [
+     "-SSLv2",
+     "-SSLv3",
+     "-TLSv1",
+     "-TLSv1.1",
+     "TLSv1.2",
+     "TLSv1.3"
+    ],
+    "cipher": {
+     "version": "TLSv1.3",
+     "name": "TLS_AES_256_GCM_SHA384",
+     "bits": 256
+    },
+    "cert": {
+     "sig_alg": "ecdsa-with-SHA384",
+     "pubkey": {
+      "type": "ec",
+      "bits": 256
+     },
+     "expired": false,
+     "expires": "20270924120000Z",
+     "issued": "20251024120000Z",
+     "subject": {
+      "CN": "www.example.test"
+     },
+     "issuer": {
+      "CN": "Example EC CA"
+     },
+     "version": 2,
+     "serial": 1,
+     "fingerprint": {
+      "sha1": "0000000000000000000000000000000000000000",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "extensions": []
+    },
+    "chain": [
+     "-----BEGIN CERTIFICATE-----\nMIIBUjCB2aADAgECAhRg3clXnJ0eWy0C/Hg8aUSE3PjiOTAKBggqhkjOPQQDAzAY\nMRYwFAYDVQQDDA1FeGFtcGxlIEVDIENBMB4XDTI1MTAyNDEyMDAwMFoXDTI3MDky\nNDEyMDAwMFowGzEZMBcGA1UEAwwQd3d3LmV4YW1wbGUudGVzdDBZMBMGByqGSM49\nAgEGCCqGSM49AwEHA0IABJD+eV44ib8HDN9G4fau7Lprsd2Zh4yg2R38WlYplbrb\nq9mVIB4ciBADSMjJwdK9pQauaFCgCI9z/FSQkaT7LWEwCgYIKoZIzj0EAwMDaAAw\nZQIxAPlXOsDYbcMKlslMucdhqcVvdnvPU8zUZUszOknC99ChEVqmbscu+B8wK0+n\nyzGITgIwJD+iG0Xo7v1OcH0Ukvzb5g3imkVi/NyGqg7f9ZDmhufCIpfYslRZTN64\n+jxcQoY6\n-----END CERTIFICATE-----\n",
+     "-----BEGIN CERTIFICATE-----\nMIIBbDCB86ADAgECAhQcegpvP9UaHD39kP+Zst1riM/XkjAKBggqhkjOPQQDAzAY\nMRYwFAYDVQQDDA1FeGFtcGxlIEVDIENBMB4XDTI1MTAyNDEyMDAwMFoXDTI3MDky\nNDEyMDAwMFowGDEWMBQGA1UEAwwNRXhhbXBsZSBFQyBDQTB2MBAGByqGSM49AgEG\nBSuBBAAiA2IABFT+05nKE8va2e8lGJDTV+ygtAa4z+SNvDZZ43QC8e27xwLeyc4h\nCsNPj0oLWobkAy3u9kp6MV9PG+etnoKeCJBiHvWg5RRE0837flP+Lw+jZj3lOLP8\neN3zH5OOfa4kUzAKBggqhkjOPQQDAwNoADBlAjEAjJmN2sYWcxk0UIYkn2K4yrYV\nARvtTuAt9eB8wbdy1dNmM4TYlSLdFFQHRGSvc5KkAjAyMAkVVMY689Gm55Z5YTFr\nlzYveSn8sPSCCBdbn824hw2BVOW08ZoQ0cvFYaOmpkY=\n-----END CERTIFICATE-----\n"
+    ],
+    "jarm": "00000000000000000000000000000000000000000000000000000000000000",
+    "alpn": [
+     "h2",
+     "http/1.1"
+    ],
+    "ciphers": [
+     {
+      "version": "TLSv1.3",
+      "name": "TLS_AES_256_GCM_SHA384"
+     },
+     {
+      "version": "TLSv1.3",
+      "name": "TLS_CHACHA20_POLY1305_SHA256"
+     },
+     {
+      "version": "TLSv1.3",
+      "name": "TLS_AES_128_GCM_SHA256"
+     },
+     {
+      "version": "TLSv1.2",
+      "name": "ECDHE-ECDSA-AES256-GCM-SHA384"
+     },
+     {
+      "version": "TLSv1.2",
+      "name": "ECDHE-ECDSA-CHACHA20-POLY1305"
+     },
+     {
+      "version": "TLSv1.2",
+      "name": "ECDHE-ECDSA-AES128-GCM-SHA256"
+     }
+    ],
+    "kex_groups": [
+     "X25519MLKEM768"
+    ]
+   }
+  },
+  {
+   "port": 22,
+   "transport": "tcp",
+   "data": "SSH-2.0-OpenSSH_10.0\r\nKey type: ssh-ed25519\r\n",
+   "timestamp": "2026-11-25T10:00:00.000000",
+   "hostnames": [],
+   "_shodan": {
+    "module": "ssh",
+    "crawler": "fixture"
+   },
+   "product": "OpenSSH",
+   "version": "10.0",
+   "ssh": {
+    "kex": {
+     "kex_algorithms": [
+      "mlkem768x25519-sha256",
+      "sntrup761x25519-sha512",
+      "sntrup761x25519-sha512@openssh.com",
+      "curve25519-sha256",
+      "curve25519-sha256@libssh.org",
+      "ecdh-sha2-nistp256",
+      "ecdh-sha2-nistp384",
+      "ecdh-sha2-nistp521",
+      "diffie-hellman-group-exchange-sha256",
+      "diffie-hellman-group16-sha512",
+      "diffie-hellman-group18-sha512",
+      "diffie-hellman-group14-sha256",
+      "ext-info-s",
+      "kex-strict-s-v00@openssh.com"
+     ],
+     "server_host_key_algorithms": [
+      "rsa-sha2-512",
+      "rsa-sha2-256",
+      "ecdsa-sha2-nistp256",
+      "ssh-ed25519"
+     ],
+     "encryption_algorithms": [
+      "chacha20-poly1305@openssh.com",
+      "aes128-ctr",
+      "aes192-ctr",
+      "aes256-ctr",
+      "aes128-gcm@openssh.com",
+      "aes256-gcm@openssh.com"
+     ],
+     "mac_algorithms": [
+      "umac-64-etm@openssh.com",
+      "umac-128-etm@openssh.com",
+      "hmac-sha2-256-etm@openssh.com",
+      "hmac-sha2-512-etm@openssh.com",
+      "hmac-sha1-etm@openssh.com",
+      "umac-64@openssh.com",
+      "umac-128@openssh.com",
+      "hmac-sha2-256",
+      "hmac-sha2-512",
+      "hmac-sha1"
+     ],
+     "compression_algorithms": [
+      "none",
+      "zlib@openssh.com"
+     ],
+     "languages": [
+      ""
+     ],
+     "kex_follows": false,
+     "unused": 0
+    },
+    "cipher": "aes128-ctr",
+    "mac": "hmac-sha2-256",
+    "type": "ssh-ed25519",
+    "key": "AAAAC3NzaC1lZDI1NTE5AAAAIDagbgyAtMc7eM+NDhRkQNXk2g9Y1fmofh2wzp0/FL+o",
+    "fingerprint": "aa:bb",
+    "hassh": "00000000000000000000000000000000"
+   }
+  }
+ ]
+}

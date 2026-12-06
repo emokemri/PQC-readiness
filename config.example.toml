@@ -1,0 +1,29 @@
+# pqc-assess configuration. All keys are optional; values shown are defaults.
+# The Shodan API key should come from the SHODAN_API_KEY environment variable.
+organization = "Example Organization"
+
+[shodan]
+# api_key = "..."            # discouraged: prefer SHODAN_API_KEY
+request_delay = 1.1          # seconds between requests (Shodan allows ~1 request/second)
+timeout = 30.0
+max_retries = 4
+backoff_base = 2.0
+backoff_max = 60.0
+history = false              # include historical banners
+
+[scope]
+max_hosts = 1024             # hard cap on IPs after CIDR expansion
+max_prefix_v4 = 16           # reject IPv4 ranges larger than /16
+max_prefix_v6 = 120
+allow_private = false
+
+[assessment]
+# rules_path = "my_rules/algorithms.yaml"   # sources.yaml is read from the same directory
+stale_after_days = 90
+
+[output]
+directory = "output"
+html = true
+json = true
+csv = true
+save_raw = true              # keep raw Shodan responses in output/raw (re-assess with --offline output/raw)

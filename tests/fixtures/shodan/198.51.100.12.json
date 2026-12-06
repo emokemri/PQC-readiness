@@ -1,0 +1,132 @@
+{
+ "ip_str": "198.51.100.12",
+ "org": "Example Org",
+ "asn": "AS64500",
+ "last_update": "2026-11-26T02:00:00.000000",
+ "ports": [
+  443,
+  2222
+ ],
+ "data": [
+  {
+   "port": 443,
+   "transport": "tcp",
+   "data": "HTTP/1.1 200 OK\r\n",
+   "timestamp": "2026-11-26T01:00:00.000000",
+   "hostnames": [],
+   "_shodan": {
+    "module": "https",
+    "crawler": "fixture"
+   },
+   "ssl": {
+    "versions": [
+     "-SSLv2",
+     "-SSLv3",
+     "-TLSv1",
+     "-TLSv1.1",
+     "TLSv1.2",
+     "TLSv1.3"
+    ],
+    "cipher": {
+     "version": "TLSv1.3",
+     "name": "TLS_AES_256_GCM_SHA384",
+     "bits": 256
+    },
+    "cert": {
+     "sig_alg": "ecdsa-with-SHA384",
+     "pubkey": {
+      "type": "ec",
+      "bits": 384
+     },
+     "expired": false,
+     "expires": "20270924120000Z",
+     "issued": "20251024120000Z",
+     "subject": {
+      "CN": "secure.example.test"
+     },
+     "issuer": {
+      "CN": "Example EC CA"
+     },
+     "version": 2,
+     "serial": 1,
+     "fingerprint": {
+      "sha1": "0000000000000000000000000000000000000000",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "extensions": []
+    },
+    "chain": [
+     "-----BEGIN CERTIFICATE-----\nMIIBcjCB+aADAgECAhQh8sWU3XNtcJo44BwJ3cTN2fNy8TAKBggqhkjOPQQDAzAY\nMRYwFAYDVQQDDA1FeGFtcGxlIEVDIENBMB4XDTI1MTAyNDEyMDAwMFoXDTI3MDky\nNDEyMDAwMFowHjEcMBoGA1UEAwwTc2VjdXJlLmV4YW1wbGUudGVzdDB2MBAGByqG\nSM49AgEGBSuBBAAiA2IABCVPjjD/nD9e2nGYV5AMSHigy8cMsLeJYPeX4oBioena\nFug/3EbGTtGV1tPfCoCvh1PM+zaEd8Yj9NuhgUGGpeXQdkYgcPOwjDBIHSxypuah\n+2O2WKOMCgTzAIu1XRo0WTAKBggqhkjOPQQDAwNoADBlAjBj0O32umqxj9Y4HpW5\ncQr+EAweAxp8P0HS8uuZpXIrXsnJOdt8FqDnYULBe1oksa4CMQDze9gETUp8XlYs\ncCkf4Ar8X0pQyP2kI0D+RjCryXpvk45lACSvtHioLwkiR8F3cf0=\n-----END CERTIFICATE-----\n",
+     "-----BEGIN CERTIFICATE-----\nMIIBbDCB86ADAgECAhQcegpvP9UaHD39kP+Zst1riM/XkjAKBggqhkjOPQQDAzAY\nMRYwFAYDVQQDDA1FeGFtcGxlIEVDIENBMB4XDTI1MTAyNDEyMDAwMFoXDTI3MDky\nNDEyMDAwMFowGDEWMBQGA1UEAwwNRXhhbXBsZSBFQyBDQTB2MBAGByqGSM49AgEG\nBSuBBAAiA2IABFT+05nKE8va2e8lGJDTV+ygtAa4z+SNvDZZ43QC8e27xwLeyc4h\nCsNPj0oLWobkAy3u9kp6MV9PG+etnoKeCJBiHvWg5RRE0837flP+Lw+jZj3lOLP8\neN3zH5OOfa4kUzAKBggqhkjOPQQDAwNoADBlAjEAjJmN2sYWcxk0UIYkn2K4yrYV\nARvtTuAt9eB8wbdy1dNmM4TYlSLdFFQHRGSvc5KkAjAyMAkVVMY689Gm55Z5YTFr\nlzYveSn8sPSCCBdbn824hw2BVOW08ZoQ0cvFYaOmpkY=\n-----END CERTIFICATE-----\n"
+    ],
+    "jarm": "00000000000000000000000000000000000000000000000000000000000000",
+    "alpn": [
+     "h2",
+     "http/1.1"
+    ],
+    "ciphers": [
+     {
+      "version": "TLSv1.3",
+      "name": "TLS_AES_256_GCM_SHA384"
+     },
+     {
+      "version": "TLSv1.2",
+      "name": "ECDHE-ECDSA-AES256-GCM-SHA384"
+     }
+    ],
+    "kex_groups": [
+     "SecP384r1MLKEM1024",
+     "X25519MLKEM768"
+    ]
+   }
+  },
+  {
+   "port": 2222,
+   "transport": "tcp",
+   "data": "SSH-2.0-OpenSSH_10.2\r\n",
+   "timestamp": "2026-11-26T02:00:00.000000",
+   "hostnames": [],
+   "_shodan": {
+    "module": "ssh",
+    "crawler": "fixture"
+   },
+   "product": "OpenSSH",
+   "version": "10.2",
+   "ssh": {
+    "kex": {
+     "kex_algorithms": [
+      "mlkem1024nistp384-sha384",
+      "ecdh-sha2-nistp384",
+      "diffie-hellman-group16-sha512",
+      "ext-info-s",
+      "kex-strict-s-v00@openssh.com"
+     ],
+     "server_host_key_algorithms": [
+      "ecdsa-sha2-nistp384"
+     ],
+     "encryption_algorithms": [
+      "aes256-gcm@openssh.com"
+     ],
+     "mac_algorithms": [
+      "hmac-sha2-512-etm@openssh.com",
+      "hmac-sha2-512"
+     ],
+     "compression_algorithms": [
+      "none"
+     ],
+     "languages": [
+      ""
+     ],
+     "kex_follows": false,
+     "unused": 0
+    },
+    "cipher": "aes256-gcm@openssh.com",
+    "mac": "hmac-sha2-512-etm@openssh.com",
+    "type": "ecdsa-sha2-nistp384",
+    "key": "AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBH4N2DK2Vky/u1IOcJug9NTs6hyc3+K7EZUQf6xxO6dUB9SPColuVN0L6KmY1S0HkmhtvBVd6UioQVv8/URnqCuqEmYmKZ73YQLkVvnE2I2tmtNAppMPCEn0qUXDv9Av/w==",
+    "fingerprint": "ee:ff",
+    "hassh": "22222222222222222222222222222222"
+   }
+  }
+ ]
+}
