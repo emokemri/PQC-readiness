@@ -41,15 +41,23 @@ Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
 
 In Command Prompt (cmd.exe) use `.venv\Scripts\activate.bat` instead.
 
-Activate the virtual environment in every new terminal before running `pqc-assess`; your
+Activate the virtual environment in every new terminal before running the tool; your
 prompt shows `(.venv)` when it is active.
+
+**On Windows, run the tool as `python -m pqc_readiness`** (as in the examples below) rather
+than `pqc-assess`. pip creates `pqc-assess` as an unsigned `.exe` launcher, which Windows
+security (Smart App Control, Defender or company policy) often blocks. `python -m
+pqc_readiness` takes exactly the same arguments and only runs `python.exe`, which is signed.
 
 ### Troubleshooting
 
 - **`pqc-assess` is not recognized / command not found:** the virtual environment is not
   active, or the package was not installed into it. Activate it (see above) and run
-  `pip install -e ".[x509]"` again. You can also run the tool without the command shim:
-  `python -m pqc_readiness.cli ...`.
+  `pip install -e ".[x509]"` again.
+- **Windows shows a security popup or blocks `pqc-assess.exe`:** use
+  `python -m pqc_readiness ...` instead; it needs no `.exe` launcher.
+- **`No module named pqc_readiness`:** the virtual environment is not active or the
+  install step was skipped. Activate it and run `pip install -e ".[x509]"`.
 - **`py` is not recognized (Windows):** install Python from python.org with
   "Add python.exe to PATH" checked, or use `python` instead of `py`.
 
@@ -65,7 +73,7 @@ open demo/report.html            # Linux: xdg-open demo/report.html
 **Windows (PowerShell)**
 
 ```powershell
-pqc-assess scan --offline tests\fixtures\shodan --allow-private --organization "Demo" -o demo
+python -m pqc_readiness scan --offline tests\fixtures\shodan --allow-private --organization "Demo" -o demo
 start demo\report.html
 ```
 
@@ -89,8 +97,8 @@ pqc-assess scan --target 203.0.113.0/28 --target 198.51.100.7 -o output/acme
 
 ```powershell
 $env:SHODAN_API_KEY = "..."               # applies to this PowerShell window only
-pqc-assess scan --targets targets.txt --config config.toml -o output\acme
-pqc-assess scan --target 203.0.113.0/28 --target 198.51.100.7 -o output\acme
+python -m pqc_readiness scan --targets targets.txt --config config.toml -o output\acme
+python -m pqc_readiness scan --target 203.0.113.0/28 --target 198.51.100.7 -o output\acme
 start output\acme\report.html
 ```
 
@@ -114,8 +122,8 @@ pqc-assess report -i output/acme/assessment.json        # re-render HTML only
 pqc-assess rules                                        # list rules; --validate to check a DB
 ```
 
-On Windows the same commands work in PowerShell; use `\` in paths if you prefer
-(`output\acme\raw`), though `/` is also accepted.
+On Windows, replace `pqc-assess` with `python -m pqc_readiness`, for example
+`python -m pqc_readiness report -i output\acme\assessment.json`. Both `\` and `/` work in paths.
 
 ### API usage and limits
 
@@ -139,7 +147,7 @@ src/pqc_readiness/
   classification/   database.py + data/algorithms.yaml, data/sources.yaml (versioned rules)
   assessment/       service.py, prioritization.py, infrastructure.py, recommendations.py
   reporting/        writers.py + templates/report.html.j2
-tests/              64 tests, offline fixtures in tests/fixtures/shodan
+tests/              65 tests, offline fixtures in tests/fixtures/shodan
 scripts/make_fixtures.py   regenerates fixtures (real certs and SSH keys)
 docs/ARCHITECTURE.md, docs/METHODOLOGY.md
 ```
