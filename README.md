@@ -13,19 +13,60 @@ interactive, self-contained HTML report plus JSON and CSV.
 
 ## Install
 
+Requires Python ≥ 3.11. Run these from the project folder (the one containing `pyproject.toml`).
+
+**macOS / Linux**
+
 ```bash
-python -m venv .venv && . .venv/bin/activate
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[x509]"        # x509 extra: exact certificate curves/issuer keys (recommended)
 pip install -e ".[dev]"         # + pytest
 ```
 
-Requires Python ≥ 3.11.
+**Windows (PowerShell)**
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -e ".[x509]"
+pip install -e ".[dev]"
+```
+
+If activation fails with "running scripts is disabled on this system", allow local scripts
+for your user once, then activate again:
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+```
+
+In Command Prompt (cmd.exe) use `.venv\Scripts\activate.bat` instead.
+
+Activate the virtual environment in every new terminal before running `pqc-assess`; your
+prompt shows `(.venv)` when it is active.
+
+### Troubleshooting
+
+- **`pqc-assess` is not recognized / command not found:** the virtual environment is not
+  active, or the package was not installed into it. Activate it (see above) and run
+  `pip install -e ".[x509]"` again. You can also run the tool without the command shim:
+  `python -m pqc_readiness.cli ...`.
+- **`py` is not recognized (Windows):** install Python from python.org with
+  "Add python.exe to PATH" checked, or use `python` instead of `py`.
 
 ## Quick start (offline, no API key)
 
+**macOS / Linux**
+
 ```bash
 pqc-assess scan --offline tests/fixtures/shodan --allow-private --organization "Demo" -o demo
-open demo/report.html
+open demo/report.html            # Linux: xdg-open demo/report.html
+```
+
+**Windows (PowerShell)**
+
+```powershell
+pqc-assess scan --offline tests\fixtures\shodan --allow-private --organization "Demo" -o demo
+start demo\report.html
 ```
 
 The fixtures use documentation addresses (198.51.100.0/24), which is why `--allow-private`
@@ -33,11 +74,28 @@ is needed.
 
 ## Real assessment
 
+Copy `targets.example.txt` to `targets.txt` and `config.example.toml` to `config.toml`, then
+edit them. Both are in `.gitignore`, so they are never committed.
+
+**macOS / Linux**
+
 ```bash
 export SHODAN_API_KEY=...                 # never put the key on the command line in shared shells
 pqc-assess scan --targets targets.txt --config config.toml -o output/acme
 pqc-assess scan --target 203.0.113.0/28 --target 198.51.100.7 -o output/acme
 ```
+
+**Windows (PowerShell)**
+
+```powershell
+$env:SHODAN_API_KEY = "..."               # applies to this PowerShell window only
+pqc-assess scan --targets targets.txt --config config.toml -o output\acme
+pqc-assess scan --target 203.0.113.0/28 --target 198.51.100.7 -o output\acme
+start output\acme\report.html
+```
+
+In Command Prompt, use `set SHODAN_API_KEY=...` instead. To keep the key across sessions,
+`setx SHODAN_API_KEY "..."` stores it for your user (open a new terminal afterwards).
 
 Outputs in the output directory:
 
@@ -55,6 +113,9 @@ pqc-assess scan --offline output/acme/raw --rules my_rules/algorithms.yaml -o ou
 pqc-assess report -i output/acme/assessment.json        # re-render HTML only
 pqc-assess rules                                        # list rules; --validate to check a DB
 ```
+
+On Windows the same commands work in PowerShell; use `\` in paths if you prefer
+(`output\acme\raw`), though `/` is also accepted.
 
 ### API usage and limits
 
